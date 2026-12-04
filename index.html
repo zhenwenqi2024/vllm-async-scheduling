@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8f9">
+<title>vLLM 异步调度 · 推理引擎手册</title>
+<style>
+:root{color-scheme:light;--paper:#f7f8f9;--ink:#16282e;--muted:#52646b;--line:#d5dfe0;--green:#006955;--mint:#82e5bc;--blue:#a8beff;--dark:#102a32;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button,a{touch-action:manipulation}
+button{cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #cc8500;outline-offset:4px}
+button:disabled{cursor:default;opacity:.4}
+a{color:var(--green);text-underline-offset:.2em}
+.wrap{width:min(1380px,100%);margin:auto;padding:0 clamp(18px,4.8vw,74px)}
+header{border-bottom:1px solid var(--line);background:#fff}
+.head,.brand,.head-actions,.actions,.nav-controls,.chapter-meta,.panel-head,.legend,.rowline,.switch,.toolrow,.progress-info{display:flex;align-items:center}
+.head{min-height:70px;justify-content:space-between;gap:10px}
+.brand{border:0;background:none;gap:13px;padding:5px 0;font-weight:650;font-size:16px}
+.brand b{font-size:22px;font-weight:790;letter-spacing:-.07em}.brand .divider{height:18px;width:1px;background:var(--line)}
+.mark{width:28px;height:27px;display:inline-grid;align-content:center;gap:3px;transform:skewX(-17deg)}
+.mark i{display:block;height:5px;background:var(--green);width:21px}.mark i:nth-child(2){margin-left:4px}.mark i:nth-child(3){margin-left:8px}
+.head-actions,.actions,.nav-controls,.toolrow{gap:10px}.version{color:var(--muted);font:13px var(--mono);text-decoration:none}
+.btn,.icon-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #bccbcd;background:transparent;color:var(--ink);border-radius:7px;padding:8px 14px;font-weight:610;line-height:1.45;text-decoration:none}
+.btn:hover,.icon-button:hover{background:#e5eeeb}.btn.primary{color:#fff;background:var(--green);border-color:var(--green)}.btn.primary:hover{background:#005442}
+.menu-icon{display:inline-block;width:15px;height:12px;border-block:2px solid currentColor;position:relative}.menu-icon:after{content:"";height:2px;background:currentColor;position:absolute;width:100%;top:3px;left:0}
+main{min-height:calc(100svh - 154px);display:grid;align-content:center;padding:clamp(30px,5vh,70px) 0}
+[hidden]{display:none!important}
+.slide{animation:appear .23s ease-out}@keyframes appear{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.slide h1:focus,.slide h2:focus{outline:none}
+.hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr);gap:clamp(28px,5vw,84px);align-items:center}
+.kicker,.panel-kicker{display:flex;align-items:center;gap:10px;color:var(--green);font:650 13px/1.4 var(--mono);letter-spacing:.065em}
+.kicker:before{content:"";width:26px;height:3px;background:#159b77}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.2}
+h1{font-size:clamp(53px,6.2vw,93px);font-weight:760;letter-spacing:-.065em;margin:20px 0 19px}h1 span{display:block}h1 .latin{line-height:.98;margin-bottom:.14em}
+.intro-title{font-size:clamp(19px,1.7vw,26px);font-weight:680;line-height:1.55;margin-bottom:9px}
+.intro-text,.lead,.explain{color:var(--muted);line-height:1.75}
+.intro-text{max-width:36em}.actions{margin-top:26px;flex-wrap:wrap}.actions .btn{padding:11px 19px}
+.topics{display:flex;gap:9px 18px;flex-wrap:wrap;margin-top:26px;color:#496169;font-size:14px}
+.topics span{display:inline-flex;align-items:center;gap:7px}.topics span:before{content:"";width:6px;height:6px;background:#328b75;border-radius:2px}
+.panel{min-width:0;border:1px solid var(--line);border-radius:14px;background:#fff;padding:clamp(18px,2.6vw,35px)}
+.dark{background:var(--dark);color:#f0faf7;border-color:#17333b;box-shadow:0 12px 36px #102a3210}.dark .panel-kicker{color:#a4c5c3}.dark .panel-head{border-color:#365058}
+.panel-head{justify-content:space-between;flex-wrap:wrap;gap:12px;padding-bottom:19px;border-bottom:1px solid var(--line)}
+.panel-head h3{margin-top:6px;font-size:clamp(20px,1.6vw,25px)}.panel-kicker{color:var(--muted);font-size:12px}
+.switch{display:inline-flex;gap:3px;border:1px solid #c4d2d2;background:#eef3f2;border-radius:7px;padding:3px}
+.switch button{border:none;background:transparent;color:#39545a;border-radius:4px;font-size:14px;line-height:1.5;font-weight:650;padding:5px 11px}.switch button[aria-pressed=true]{background:#fff;color:var(--green);box-shadow:0 1px 3px #35433c25}
+.dark .switch{border-color:#425b62;background:#1e3a43}.dark .switch button{color:#cee0e2}.dark .switch button[aria-pressed=true]{color:#102d24;background:var(--mint)}
+.trace{margin-top:24px}.lane,.ticks{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;column-gap:8px}
+.lane-name,.axis-title,.tick{font:600 13px var(--mono)}.lane-name{color:#c8dadb}.lane{margin:9px 0}
+.track{height:52px;position:relative;background-color:#18343d;background-image:linear-gradient(90deg,#58717860 1px,transparent 1px);background-size:25% 100%;border-right:1px solid #58717860;border-radius:2px}
+.bar{position:absolute;top:9px;bottom:9px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #102a3270;border-radius:5px;color:#102a32;font:750 14px var(--mono);white-space:nowrap}.bar.cpu{background:var(--mint)}.bar.gpu{background:var(--blue)}
+.ticks{color:#c1d3d4}.scale{display:flex;justify-content:space-between}.tick{font-size:12px}.axis-title{font-size:12px}
+.legend{gap:10px 17px;flex-wrap:wrap;color:#c8dada;font-size:14px;margin:20px 0}.legend span{display:flex;align-items:center;gap:7px}.swatch{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--mint)}.swatch.gpu{background:var(--blue)}
+.readout{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;border-top:1px solid #365058;padding-top:16px}.readout strong{color:var(--mint);font:650 clamp(26px,2.7vw,42px) var(--mono);white-space:nowrap}.readout p{font-size:15px;line-height:1.55;color:#d4e3e3}
+.lesson-head{margin-bottom:22px}.lesson-head h2{margin:10px 0 9px;font-size:clamp(30px,3.1vw,48px);letter-spacing:-.045em;font-weight:730}.lead{max-width:65em;font-size:clamp(16px,1.3vw,19px)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:22px;align-items:start}
+.grid-even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.col{display:grid;gap:15px}.panel h3{font-size:21px}.panel h3 + p,.panel h3 + .explain{margin-top:10px}
+.controls{display:grid;gap:14px;margin:16px 0}.slider-label{display:flex;align-items:center;justify-content:space-between;font-weight:620}.slider-label output{font:650 15px var(--mono);color:var(--green)}
+input[type=range]{width:100%;accent-color:var(--green);margin:8px 0 0}
+.small,.cite{font-size:14px;color:var(--muted)}.cite{margin-top:16px}.cite a,.refs a{font-weight:600}
+.math{font:600 16px/1.7 var(--mono);overflow-wrap:anywhere;color:var(--green)}code{font: .92em/1.5 var(--mono);overflow-wrap:anywhere}
+.rule{height:1px;background:var(--line);margin:15px 0}
+.sequence{display:flex;gap:7px;flex-wrap:wrap}.sequence button,.choices button{border:1px solid #c8d4d4;background:#fff;color:#345058;border-radius:6px;padding:7px 12px;font-weight:600;font-size:15px}
+.sequence button[aria-pressed=true],.choices button[aria-pressed=true]{border-color:var(--green);background:#dcf4e8;color:#005d48}
+.stage{margin-top:18px}.eyebrow{font:650 13px/1.5 var(--mono);color:var(--green);margin-bottom:6px}.stage h3{font-size:23px;margin-bottom:8px}
+.queue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:18px 0}.slot{border:1px dashed #70858b;min-height:76px;border-radius:7px;display:grid;place-content:center;text-align:center;color:#c1d2d4;font:600 15px/1.55 var(--mono);padding:5px}
+.slot.filled{border:1px solid #98d0b6;background:#213e40;color:var(--mint)}.slot b{color:#fff;font-size:18px}.queue-foot{font-size:14px;color:#c6d9d8}
+.facts{margin:12px 0 0;padding-left:21px}.facts li{padding:4px 0}.facts li::marker{color:var(--green)}
+.ledger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.counter{border:1px solid #47626a;padding:12px 8px;border-radius:8px;text-align:center}.counter b{display:block;font:650 34px var(--mono);color:var(--mint)}.counter span{font-size:14px;color:#d9e9e8}
+.tokenstrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 12px}.token{background:#26434c;color:#e4efef;font:600 15px var(--mono);padding:6px 10px;border-radius:5px}.token.new{color:#143e2c;background:var(--mint)}
+.dark-label{color:#bed5d4;font-size:14px}.formula{padding:12px 14px;border-radius:7px;background:#eaf5ef;margin-top:12px;color:#075e48;font:600 16px/1.5 var(--mono)}.fine{margin-top:12px;font-size:14px;color:var(--muted)}
+.mapping{margin:16px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}.mapping strong,.mapping span{padding:9px 5px;text-align:center;border-radius:5px;min-width:0}.mapping strong{font-weight:500;color:#bdd3d2;font-size:13px}.mapping span{font:650 15px/1.55 var(--mono);color:#e9f4f1;background:#25424c}.mapping span.focus{background:#bee5d4;color:#153a33}
+.choices{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.boundary h3{font-size:25px;margin:8px 0 13px}.boundary dl{margin:0}.boundary dt{color:var(--green);font-weight:680}.boundary dd{margin:3px 0 14px;color:var(--muted)}
+.codebox{background:#102a32;color:#d5efde;border-radius:8px;padding:15px;font:14px/1.75 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0}
+.references{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}.references a{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line);padding:13px 3px}.references a:hover strong{text-decoration:underline}.references .ref-id{font:650 13px var(--mono);padding:4px 7px;border-radius:4px;color:var(--green);background:#deeee7}.references strong,.references small{display:block}.references small{color:var(--muted);font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);background:#fff}.foot{display:flex;gap:14px;min-height:82px;align-items:center;justify-content:space-between}.progress-info{gap:14px;min-width:0}.number{font:650 14px var(--mono);white-space:nowrap}.number span{color:#65777d}.progress-track{display:flex;width:clamp(60px,12vw,160px);gap:3px}.progress-track i{height:4px;background:#d6e1de;flex:1;border-radius:4px}.progress-track i.done{background:#168269}.foot-name{font-size:14px;font-weight:600;color:var(--muted)}
+dialog{position:fixed;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);width:min(540px,calc(100% - 28px));padding:22px 24px;max-height:85svh;box-shadow:0 20px 90px #0b292d33}dialog::backdrop{background:#10272c77}.dialog-head{display:flex;align-items:center;justify-content:space-between}dialog h2{font-size:25px}.menu-list{display:grid;gap:3px;margin-top:14px}.menu-list button{display:flex;gap:13px;text-align:left;padding:10px 12px;border:0;border-radius:6px;background:none}.menu-list button:hover,.menu-list button[aria-current=page]{background:#e6f4ec}.menu-list b{font:600 14px/1.8 var(--mono);color:#51706a}
+@media(min-width:1600px){main{min-height:min(850px,calc(100svh - 154px))}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,.78fr) minmax(0,1fr);gap:20px}.wrap{padding-inline:24px}.grid2{grid-template-columns:1.1fr 1fr;gap:14px}.panel{padding:20px}.topics{gap:7px 12px}.head{min-height:62px}.readout{gap:9px}}
+@media(max-width:730px){.hero,.grid2,.grid-even,.references{grid-template-columns:1fr}.hero{gap:22px}.wrap{padding-inline:18px}.head{min-height:58px}.brand{gap:8px}.version{display:none}main{min-height:calc(100svh - 130px);padding:23px 0}.head-actions .btn{font-size:14px}.intro-text{font-size:16px}.actions,.topics{margin-top:15px}h1{margin:12px 0 10px;font-size:clamp(37px,8vw,55px)}h1 span{display:inline}h1 .latin{margin-right:.24em}.intro-title{font-size:20px}.trace{margin-top:15px}.foot{min-height:69px}.foot-name,.progress-track{display:none}.panel-head{padding-bottom:12px}.grid-even,.grid2{gap:12px}.lesson-head{margin-bottom:16px}.btn{padding:8px 12px}.track{height:43px}.bar{top:6px;bottom:6px}.topics{font-size:13px}.lesson-head h2{font-size:30px}.readout{grid-template-columns:auto 1fr}.toolrow{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+.duo-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:#eff9f6;margin:13px 0 0}.duo-heading strong{font-size:16px}.duo-heading output,.total-time{font:650 18px var(--mono);color:var(--mint)}
+.compact .panel-head{padding-bottom:12px}.compact .trace{margin-top:6px}.compact .track{height:32px}.compact .bar{top:3px;bottom:3px}.compact .lane{margin:5px 0}.compact .legend{margin:12px 0}.compact .readout{padding-top:10px}
+.idle-gap{position:absolute;inset-block:4px;border-block:1px solid #dba888;background:repeating-linear-gradient(125deg,#bb775348 0 4px,#eab28a7d 4px 6px);pointer-events:none}.swatch.idle{border:1px solid #eabd9a;background:repeating-linear-gradient(125deg,#7f604f 0 2px,#d6a079 2px 4px)}
+.probe{position:absolute;inset-block:0;width:2px;background:#fff;border-inline:1px solid #faffff;z-index:1;pointer-events:none;box-shadow:0 0 0 1px #16303a75}.caption{min-height:2.5em;margin-top:12px;color:#dbe8e7;line-height:1.55}
+.lab-controls{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px}.lab-controls .fine{grid-column:1/-1;margin-top:0}
+.flow-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}.flow-compare>div{background:#edf1f1;border-left:3px solid #809299;padding:10px 14px}.flow-compare>div+div{background:#e5f3ec;border-left-color:#098267}.flow-compare b{display:block;font-size:15px;margin-bottom:3px}.flow-compare p{font-size:15px;color:#324952}
+@media(max-width:730px){.lab-controls,.flow-compare{grid-template-columns:1fr}.flow-compare{gap:6px}.caption{min-height:0}}
+@media print{body{background:white}.head-actions,footer,.actions,.sequence,.choices,dialog,.switch{display:none!important}.slide[hidden],.slide{display:block!important;break-before:page;animation:none}.slide:first-child{break-before:auto}main{display:block}.hero,.grid2,.grid-even{display:block}.panel{margin:10px 0;break-inside:avoid}.dark{print-color-adjust:exact}header{border:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <button class="brand" id="home" aria-label="推理引擎手册，回到封面"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><b>vLLM</b><span class="divider"></span><span>推理引擎手册</span></button>
+  <div class="head-actions"><a class="version" href="https://github.com/vllm-project/vllm/releases/tag/v0.34.0" target="_blank" rel="noopener">v0.34.0</a><button class="btn" id="open-menu" aria-haspopup="dialog"><span class="menu-icon" aria-hidden="true"></span>讲解目录</button></div>
+</div></header>
+<div class="wrap"><main id="deck">
+<section class="slide" id="overview" data-name="机制概览" aria-labelledby="hero-title">
+ <div class="hero">
+  <div>
+   <div class="kicker">V1 ENGINE / 调度机制</div>
+   <h1 id="hero-title"><span class="latin">vLLM</span><span>异步调度</span></h1>
+   <p class="intro-title">原来要等上一轮回包，<br>现在可以提前排下一轮。</p>
+   <p class="intro-text">看同一个请求连续解码三步。对齐两张图里的第 2 批：开启异步调度后，CPU 提前准备它，GPU 就能在第 1 批采样结束后接着运行。</p>
+   <div class="actions"><button class="btn primary" data-go="timeline">探索调度时间线</button><button class="btn" data-go="ledger">查看请求账本</button></div>
+   <div class="topics"><span>上游 V1 引擎</span><span>单级流水线示例</span><span>GPU Runner</span></div>
+  </div>
+  <div class="panel dark compact">
+   <div class="panel-head"><div><div class="panel-kicker">DECODE TRACE</div><h3>同一个请求，三个解码步</h3></div></div>
+   <div class="duo-heading"><strong>原来 · 同步调度</strong><output id="hero-before-time"></output></div><div id="hero-before"></div>
+   <div class="duo-heading"><strong>开启异步调度后</strong><output id="hero-after-time"></output></div><div id="hero-after"></div>
+   <div class="legend"><span><i class="swatch"></i>CPU 准备</span><span><i class="swatch gpu"></i>GPU 执行</span><span><i class="swatch idle"></i>轮间等待</span></div>
+   <div class="readout"><strong>少等 4 ms</strong><p>教学示例：每轮准备 2 ms、执行 4 ms，两段轮间等待各缩短 2 ms。</p></div>
+  </div>
+ </div>
+</section>
+<section class="slide" id="timeline" data-name="同步与异步时间线" hidden aria-labelledby="timeline-title">
+ <div class="lesson-head"><div class="kicker">执行时间线</div><h2 id="timeline-title">同一时刻，两边的 GPU 在做什么？</h2><p class="lead">两图使用相同的请求、每轮耗时和横轴刻度。移动白色时间线，逐刻对照 CPU 准备了哪一批，以及 GPU 正在执行还是等待。</p></div>
+ <div class="grid-even">
+  <div class="panel dark"><div class="panel-head"><h3>原来 · 同步调度</h3><output class="total-time" id="lab-before-time"></output></div><div id="lab-before"></div><p class="caption" id="lab-before-note"></p></div>
+  <div class="panel dark"><div class="panel-head"><h3>开启异步调度后</h3><output class="total-time" id="lab-after-time"></output></div><div id="lab-after"></div><p class="caption" id="lab-after-note"></p></div>
+ </div>
+ <div class="panel lab-controls">
+  <div><label class="slider-label" for="cpu">每轮 CPU 准备 <output id="cpu-value" for="cpu"></output></label><input type="range" id="cpu" min="1" max="8" value="2"></div>
+  <div><label class="slider-label" for="gpu">每轮 GPU 执行 <output id="gpu-value" for="gpu"></output></label><input type="range" id="gpu" min="1" max="8" value="4"></div>
+  <div><label class="slider-label" for="instant">观察时刻 <output id="instant-value" for="instant"></output></label><input type="range" id="instant" min="0" max="24" value="7" step="0.5"></div>
+  <div class="fine"><strong id="lab-formula"></strong>　斜纹表示 GPU 两轮之间等待新批次。理想模型忽略回传与回收开销，首轮准备和末轮执行均计入总耗时。</div>
+ </div>
+</section>
+<section class="slide" id="engine" data-name="EngineCore 与批次队列" hidden aria-labelledby="engine-title">
+ <div class="lesson-head"><div class="kicker">引擎主循环</div><h2 id="engine-title">提交可以提前，回收按批次顺序</h2><p class="lead">跟一遍 <code>step_with_batch_queue()</code>。下面取 PP=1、普通生成、无投机的两批请求，队列最多容纳两个在途批次。</p></div>
+ <div class="flow-compare"><div><b>原来 · step()</b><p>排 B₀ → 提交 B₀ → 等待并回收 B₀ → 排 B₁。CPU 在这一轮更新请求后才进入下一轮。</p></div><div><b>开启后 · step_with_batch_queue()</b><p>排并提交 B₀ → 排并提交 B₁ → 回收 B₀。CPU 在 GPU 运行 B₀ 时已能提交 B₁。</p></div></div>
+ <div class="grid2"><div class="panel dark"><div class="panel-head"><div><div class="panel-kicker">ENGINE CORE / FIFO</div><h3>批次队列快照</h3></div><span class="dark-label" id="queue-count"></span></div><div class="queue" id="queue-view"></div><p class="queue-foot">图中左边是最早提交、最先回收的批次。每项关联自己的调度输出和执行句柄。</p></div>
+ <div class="panel"><div class="sequence" id="engine-steps" role="group" aria-label="选择队列事件"></div><div class="stage" id="engine-desc" aria-live="polite"></div></div></div>
+ <p class="cite">源码定位 · <a data-ref="sync">单批执行循环</a> · <a data-ref="queue">批次提交与回收</a> · <a data-ref="depth">队列容量</a></p>
+</section>
+<section class="slide" id="ledger" data-name="调度器的请求账本" hidden aria-labelledby="ledger-title">
+ <div class="lesson-head"><div class="kicker">AsyncScheduler</div><h2 id="ledger-title">先登记一个位置，再填入 token ID</h2><p class="lead">假设 prompt 有 3 个 token，每轮采样 1 个。切换事件，观察调度器看到的序列长度、已安排计算的长度，以及等待回收的输出数。</p></div>
+ <div class="flow-compare"><div><b>原来 · 等 42 回来再排</b><p>prefill 回收首个样本 42，CPU 侧已知长度从 3 增至 4。下一轮据此安排 1 个 decode 位置。</p></div><div><b>开启后 · 先排 42 将占的位置</b><p>CPU 只知道会有 1 个输出，便能安排下一轮的位置。GPU 执行时仍会读取前一轮采出的真实 ID 42。</p></div></div>
+ <div class="grid2"><div class="panel dark"><div class="panel-head"><div><div class="panel-kicker">REQUEST A / HOST</div><h3>CPU 侧请求状态</h3></div><span class="dark-label">普通自回归解码</span></div>
+  <div class="ledger"><div class="counter"><b id="known"></b><span>已知长度 K</span></div><div class="counter"><b id="computed"></b><span>已安排长度 C</span></div><div class="counter"><b id="pending"></b><span>待回收 P</span></div></div><div class="dark-label">CPU 已知的 token ID</div><div class="tokenstrip" id="ids"></div>
+  <p class="queue-foot">K = num_tokens<br>C = num_computed_tokens<br>P = num_output_placeholders</p></div>
+ <div class="panel"><div class="sequence" id="ledger-steps" role="group" aria-label="选择请求状态"></div><div class="stage" id="ledger-desc" aria-live="polite"></div><div class="formula" id="ledger-formula"></div><p class="fine">本例无 draft token，且长度、KV 空间与 token 预算充足。C 在调度完成时就可前移，GPU 此时可能还在执行。</p></div></div>
+ <p class="cite">源码定位 · <a data-ref="budget">下一步的 token 数</a> · <a data-ref="placeholder">登记占位</a> · <a data-ref="settle">回收真实输出</a></p>
+</section>
+<section class="slide" id="handoff" data-name="GPU 上的 token 接力" hidden aria-labelledby="handoff-title">
+ <div class="lesson-head"><div class="kicker">GPU MODEL RUNNER</div><h2 id="handoff-title">批内换行，token 怎样跟对请求？</h2><p class="lead">上一批中 A 在第 0 行、B 在第 1 行。假设它们分别采到 17 和 42，下一批顺序可以改变。切换批次排列，跟踪 B 的输入。</p></div>
+ <div class="grid2"><div class="panel dark"><div class="panel-head"><div><div class="panel-kicker">DEVICE / INPUT IDS</div><h3>下一批的输入映射</h3></div><div class="switch" role="group" aria-label="下一批请求排列"><button data-order="same" aria-pressed="false">原顺序</button><button data-order="swap" aria-pressed="true">交换 A / B</button></div></div><div id="map-view" class="mapping"></div><div class="queue-foot" id="map-note" aria-live="polite"></div></div>
+ <div class="panel"><h3>按请求找到设备状态槽</h3><ol class="facts"><li>本轮采样结束，把最后一个有效 ID 写入该请求的 <code>last_sampled_tokens</code> 槽。</li><li>准备下一批时，按当前请求 ID 建立行到槽的映射。此例 A 持有槽 3，B 持有槽 7。</li><li>decode 输入准备内核用映射读回 token，填入 <code>input_ids</code>。前一轮采样到本轮前向的数据依赖仍然成立。</li></ol></div></div>
+ <p class="cite">GPU Runner 源码 · <a data-ref="map">请求行映射</a> · <a data-ref="save">采样后写槽</a> · <a data-ref="load">下一轮读取</a></p>
+</section>
+<section class="slide" id="boundaries" data-name="正确性边界" hidden aria-labelledby="bounds-title">
+ <div class="lesson-head"><div class="kicker">在途结果</div><h2 id="bounds-title">哪些地方仍然必须等？</h2><p class="lead">在途批次让“已经提交”和“请求状态已经更新”发生在不同时间。选择场景，查看引擎怎样处理这段时间差。</p></div>
+ <div class="choices" id="boundary-options" role="group" aria-label="选择正确性场景"></div>
+ <div class="grid-even boundary"><div class="panel"><div class="eyebrow">事件顺序</div><h3 id="case-title"></h3><ol id="case-events" class="facts"></ol></div><div class="panel"><div class="eyebrow">引擎处理</div><h3 id="case-handler"></h3><p id="case-text" class="explain"></p><p class="cite" id="case-ref"></p></div></div>
+</section>
+<section class="slide" id="measure" data-name="启用与性能观测" hidden aria-labelledby="measure-title">
+ <div class="lesson-head"><div class="kicker">配置与验证</div><h2 id="measure-title">怎样确认异步调度真的有收益？</h2><p class="lead">先确认当前配置实际启用了异步调度，再对同一批请求做同步与异步对照。低延迟 decode 更容易在时间线上看见主机准备造成的间隙。</p></div>
+ <div class="grid-even"><div class="panel"><h3>固定版本与启动条件</h3><pre class="codebox">vllm serve MODEL --no-async-scheduling
+vllm serve MODEL --async-scheduling</pre><p class="explain">将 <code>MODEL</code> 替换为同一模型路径，分两次运行。v0.34.0 未传开关时按配置自动选择。Pooling 默认关闭；执行器不支持或 ROCm 同时使用 DBO 与 DeepEP 高吞吐后端时，显式开启会报错。平台还可调整最终值，例如 CPU 平台会关闭该特性。</p><p class="cite"><a data-ref="config">配置分支</a> · <a data-ref="platform">CPU 平台处理</a></p></div>
+ <div class="panel"><h3>让指标和时间线互相印证</h3><ol class="facts"><li><b>固定负载。</b>保持模型、设备、并发、输入输出长度分布和采样参数相同，使用相同预热流程。</li><li><b>看 decode。</b>比较输出吞吐（token/s）、TPOT 或逐 token 间隔的 P50/P95；单列 TTFT，观察首 token 延迟的变化。</li><li><b>对齐 trace。</b>在同一时间轴标记 CPU 的 schedule 和 GPU 的 forward / sample。查下一轮准备是否与上一轮设备执行重叠，再检查设备空隙是否缩短。</li></ol><p class="fine">若 GPU 始终繁忙，或 grammar 等依赖阻止提前采样，端到端收益可能很小。上面的教学时间线不能替代实测。</p></div></div>
+</section>
+<section class="slide" id="sources" data-name="源码阅读索引" hidden aria-labelledby="sources-title">
+ <div class="lesson-head"><div class="kicker">SOURCE INDEX</div><h2 id="sources-title">沿一次 decode 读源码</h2><p class="lead">下面的入口全部固定到上游 vLLM v0.34.0（<code>62d4bc3</code>）。先从引擎主循环跟到请求账本，再从设备状态槽读回下一批的输入。</p></div>
+ <div class="panel"><div class="references" id="ref-list"></div></div>
+ <div class="actions"><button class="btn" data-go="timeline">重看时间线</button><button class="btn" data-go="ledger">重看请求账本</button></div>
+</section>
+</main></div>
+<footer><div class="wrap foot"><div class="progress-info"><div class="number"><b id="page-num">01</b> <span>/ 08</span></div><div class="progress-track" id="progress" aria-hidden="true"></div><span class="foot-name" id="foot-name">机制概览</span></div><div class="nav-controls"><button class="btn" id="prev" aria-label="上一页">上一页</button><button class="btn primary" id="next" aria-label="下一页">下一页</button></div></div></footer>
+<dialog id="menu" aria-labelledby="menu-title"><div class="dialog-head"><h2 id="menu-title">讲解目录</h2><button class="btn" id="close-menu">关闭</button></div><nav class="menu-list" id="chapters" aria-label="讲解章节"></nav><div class="fine">可用键盘左右方向键翻页。</div></dialog>
+<noscript><p>请启用 JavaScript 以使用翻页、时间线和请求账本。</p></noscript>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const tagRoot = 'https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/';
+const sched = 'vllm/v1/core/sched/scheduler.py';
+const core = 'vllm/v1/engine/core.py';
+const inputBatch = 'vllm/v1/worker/gpu/input_batch.py';
+const config = 'vllm/config/vllm.py';
+const refs = {
+ sync:[core,719,739,'同步路径 · step'],
+ queue:[core,758,845,'引擎循环 · step_with_batch_queue'],
+ depth:[config,559,566,'配置 · 在途批次上限'],
+ grammar:[core,848,869,'语法约束 · 延后采样'],
+ budget:[sched,855,864,'调度预算 · 待计算的 token 数'],
+ placeholder:['vllm/v1/core/sched/async_scheduler.py',18,45,'异步调度 · 登记输出占位'],
+ settle:[sched,2879,2905,'请求回收 · token 与停止条件'],
+ map:['vllm/v1/worker/gpu/model_runner.py',1395,1405,'设备输入 · 请求行映射'],
+ save:[inputBatch,597,604,'采样输出 · 写入请求状态槽'],
+ load:[inputBatch,425,459,'设备内核 · 装填下一轮输入'],
+ stale:[sched,1861,1896,'抢占 · 标记旧输出'],
+ late:[sched,2363,2389,'在途结果 · 忽略或交付'],
+ reject:[sched,2392,2410,'投机解码 · 回退拒绝的位置'],
+ config:[config,1589,1637,'启用条件 · 自动选择与显式开关'],
+ platform:['vllm/platforms/cpu.py',345,347,'平台覆盖 · CPU'],
+ tests:['tests/v1/e2e/general/test_async_scheduling.py',45,195,'端到端测试 · 结构化输出与投机解码']
+};
+function linkRef(link, key) {
+ const [path, start, end] = refs[key];
+ link.href = tagRoot + path + '#L' + start + '-L' + end;
+ link.target = '_blank';
+ link.rel = 'noopener';
+}
+document.querySelectorAll('[data-ref]').forEach(a => linkRef(a, a.dataset.ref));
+for (const [i,key] of ['queue','depth','placeholder','settle','map','load','config','tests'].entries()) {
+ const a = document.createElement('a');
+ const [path,start,,title] = refs[key];
+ const filename = path.split('/').pop();
+ a.innerHTML = '<span class="ref-id">'+String(i+1).padStart(2,'0')+'</span><div><strong>'+title+'</strong><small>'+filename+' · L'+start+'</small></div>';
+ linkRef(a,key);
+ byId('ref-list').append(a);
+}
+const slides = [...document.querySelectorAll('.slide')];
+const menu = byId('menu');
+let pageIndex = 0;
+function go(id) {
+ if (location.hash !== '#'+id) history.pushState(null,'','#'+id);
+ focusPage();
+}
+function showPage() {
+ const requested = slides.findIndex(s => '#'+s.id === location.hash);
+ pageIndex = Math.max(0,requested);
+ slides.forEach((s,i) => s.hidden = i !== pageIndex);
+ byId('prev').disabled = pageIndex === 0;
+ byId('next').disabled = pageIndex === slides.length-1;
+ byId('page-num').textContent = String(pageIndex+1).padStart(2,'0');
+ byId('foot-name').textContent = slides[pageIndex].dataset.name;
+ [...byId('progress').children].forEach((el,i) => el.classList.toggle('done', i<=pageIndex));
+ [...byId('chapters').children].forEach((el,i) => {
+  if (i === pageIndex) el.setAttribute('aria-current','page');
+  else el.removeAttribute('aria-current');
+ });
+ document.title = slides[pageIndex].dataset.name+' · vLLM 异步调度';
+ window.scrollTo(0,0);
+}
+slides.forEach((s,i) => {
+ byId('progress').append(document.createElement('i'));
+ const button = document.createElement('button');
+ button.innerHTML = '<b>'+String(i+1).padStart(2,'0')+'</b>'+s.dataset.name;
+ button.addEventListener('click',() => { menu.close(); go(s.id); });
+ byId('chapters').append(button);
+});
+byId('home').onclick = () => go('overview');
+byId('open-menu').onclick = () => { menu.showModal(); byId('chapters').children[pageIndex].focus(); };
+byId('close-menu').onclick = () => menu.close();
+menu.addEventListener('click', e => { if(e.target===menu) { const r=menu.getBoundingClientRect(); if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) menu.close(); } });
+function turn(delta) {
+ const next = slides[pageIndex+delta];
+ if (next) go(next.id);
+}
+byId('prev').onclick = () => turn(-1);
+byId('next').onclick = () => turn(1);
+document.querySelectorAll('[data-go]').forEach(b => b.onclick=()=>go(b.dataset.go));
+document.addEventListener('keydown',e => {
+ if (menu.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.matches('input,select,textarea') || e.target.isContentEditable) return;
+ if (e.key==='ArrowRight' || e.key==='ArrowLeft') { e.preventDefault(); turn(e.key==='ArrowRight'?1:-1); }
+});
+function focusPage() {
+ showPage();
+ const h = slides[pageIndex].querySelector('h1,h2');
+ h.tabIndex=-1; h.focus({preventScroll:true});
+}
+window.addEventListener('hashchange',focusPage);
+window.addEventListener('pageshow',showPage);
+showPage();
+
+// All bars on a chart share a fixed synchronous horizon so switching modes preserves scale.
+function simulate(count,cpu,gpu,async) {
+ let cpuFree=0, gpuFree=0;
+ const batches=[];
+ for(let i=0;i<count;i++){
+  // Two in-flight batches: after the first lookahead, the oldest one must retire.
+  const retire = i>=2 ? batches[i-2].gpuEnd : 0;
+  const cpuStart = async ? Math.max(cpuFree,retire) : gpuFree;
+  cpuFree=cpuStart+cpu;
+  const gpuStart=Math.max(cpuFree,gpuFree);
+  gpuFree=gpuStart+gpu;
+  batches.push({cpuStart,gpuStart,gpuEnd:gpuFree});
+ }
+ return {batches,elapsed:gpuFree};
+}
+function trace(container,batches,cpu,gpu,async,at=null) {
+ const horizon=batches.length*(cpu+gpu);
+ const chart=document.createElement('div');
+ chart.className='trace';
+ chart.setAttribute('role','img');
+ chart.setAttribute('aria-label',(async?'异步':'同步')+'时间线，'+batches.map((b,i)=>'第'+(i+1)+'轮 CPU '+b.cpuStart+' 至 '+(b.cpuStart+cpu)+' 毫秒，GPU '+b.gpuStart+' 至 '+b.gpuEnd+' 毫秒').join('；'));
+ for (const [type,duration] of [['cpu',cpu],['gpu',gpu]]) {
+  const lane=document.createElement('div');
+  lane.className='lane';
+  lane.innerHTML='<span class="lane-name">'+type.toUpperCase()+'</span><div class="track"></div>';
+  const track=lane.lastElementChild;
+  batches.forEach((b,i)=>{
+   const start=type==='cpu'?b.cpuStart:b.gpuStart;
+   if(type==='gpu' && i>0 && b.gpuStart>batches[i-1].gpuEnd){
+    const gap=document.createElement('span');
+    const previousEnd=batches[i-1].gpuEnd;
+    gap.className='idle-gap';
+    gap.style.left=(100*previousEnd/horizon)+'%';
+    gap.style.width=(100*(b.gpuStart-previousEnd)/horizon)+'%';
+    gap.title='GPU 等待下一批，'+previousEnd+'–'+b.gpuStart+' ms';
+    track.append(gap);
+   }
+   const bar=document.createElement('span');
+   bar.className='bar '+type;
+   bar.style.left=(100*start/horizon)+'%';
+   bar.style.width=(100*duration/horizon)+'%';
+   bar.textContent=String(i+1);
+   bar.title='第 '+(i+1)+' 轮 '+type.toUpperCase()+'，'+start+'–'+(start+duration)+' ms';
+   track.append(bar);
+  });
+  if(at!==null){
+   const probe=document.createElement('span');
+   probe.className='probe';
+   probe.style.left='min('+100*at/horizon+'%, calc(100% - 2px))';
+   track.append(probe);
+  }
+  chart.append(lane);
+ }
+ const ticks=document.createElement('div');
+ ticks.className='ticks';
+ const marks=Array.from({length:5},(_,i)=>'<span class="tick">'+(horizon*i/4)+'</span>').join('');
+ ticks.innerHTML='<span class="axis-title">ms</span><div class="scale">'+marks+'</div>';
+ chart.append(ticks);
+ container.replaceChildren(chart);
+}
+function modeControls(attribute,callback) {
+ const buttons=[...document.querySelectorAll('['+attribute+']')];
+ function select(value){
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute(attribute)===value)));
+  callback(value);
+ }
+ buttons.forEach(b=>b.onclick=()=>select(b.getAttribute(attribute)));
+ select(buttons.find(b=>b.getAttribute('aria-pressed')==='true').getAttribute(attribute));
+}
+for(const [id,async] of [['hero-before',false],['hero-after',true]]){
+ const {batches,elapsed}=simulate(3,2,4,async);
+ trace(byId(id),batches,2,4,async);
+ byId(id+'-time').textContent=elapsed+' ms';
+}
+function describeInstant(batches,elapsed,cpu,at){
+ const time=at+' ms：';
+ if(at>=elapsed) return time+'四批均已执行完毕。';
+ const preparing=batches.findIndex(b=>b.cpuStart<=at && at<b.cpuStart+cpu);
+ const running=batches.findIndex(b=>b.gpuStart<=at && at<b.gpuEnd);
+ const host=preparing>=0?'CPU 准备第 '+(preparing+1)+' 批':'CPU 此刻没有准备新批次';
+ const device=running>=0?'GPU 执行第 '+(running+1)+' 批':'GPU 等待第 '+(batches.findIndex(b=>at<b.gpuStart)+1)+' 批准备完成';
+ return time+host+'；'+device+'。';
+}
+function renderLab(){
+ const c=Number(byId('cpu').value), g=Number(byId('gpu').value);
+ const before=simulate(4,c,g,false), after=simulate(4,c,g,true);
+ byId('instant').max=String(before.elapsed);
+ const at=Number(byId('instant').value);
+ byId('cpu-value').value=c+' ms'; byId('gpu-value').value=g+' ms'; byId('instant-value').value=at+' ms';
+ for(const [id,model,async] of [['lab-before',before,false],['lab-after',after,true]]){
+  trace(byId(id),model.batches,c,g,async,at);
+  byId(id+'-time').textContent=model.elapsed+' ms';
+  byId(id+'-note').textContent=describeInstant(model.batches,model.elapsed,c,at);
+ }
+ byId('lab-formula').textContent='同样四轮：同步 '+before.elapsed+' ms，异步 '+after.elapsed+' ms，重叠节省 '+(before.elapsed-after.elapsed)+' ms。';
+}
+renderLab();
+['cpu','gpu','instant'].forEach(id=>byId(id).addEventListener('input',renderLab));
+
+function choices(id,labels,render){
+ const group=byId(id);
+ function select(index){
+  [...group.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  render(index);
+ }
+ labels.forEach((label,i)=>{
+  const b=document.createElement('button'); b.textContent=label;
+  b.onclick=()=>select(i); group.append(b);
+ });
+ select(0);
+}
+const queueStates=[
+ {label:'提交 B₀',slots:['B₀'],title:'第一批入队，CPU 可以返回',text:'schedule() 给出批次计划；execute_model() 非阻塞提交前向，普通生成随后提交采样。队列保存 Future 和本批的 SchedulerOutput，尚有容量时可先返回。'},
+ {label:'提交 B₁',slots:['B₀','B₁'],title:'第二批已经提交，队列满了',text:'引擎再次进入主循环，先排 B₁ 并提交。此快照位于第二批入队后、引擎取队尾前。Future 表示稍后可读取的结果。'},
+ {label:'回收 B₀',slots:['B₁'],title:'先等最早的 B₀',text:'从队列右端 pop 最老的 Future，等结果就绪，处理执行期间到达的 abort，再用 B₀ 自己的 SchedulerOutput 调用 update_from_output()。'},
+ {label:'排空队列',slots:[],title:'最后一批也要回收',text:'假设接下来没有新批次，按相同顺序回收 B₁。若有可运行请求，空出的容量可用于后续批次。'}
+];
+choices('engine-steps',queueStates.map(s=>s.label),i=>{
+ const s=queueStates[i];
+ byId('queue-count').textContent=s.slots.length+' / 2 在途';
+ byId('queue-view').innerHTML=[0,1].map(k=>s.slots[k]?'<div class="slot filled"><b>'+s.slots[k]+'</b>Future</div>':'<div class="slot">可用位置</div>').join('');
+ byId('engine-desc').innerHTML='<h3>'+s.title+'</h3><p class="explain">'+s.text+'</p>';
+});
+const ledgerStates=[
+ {label:'排 prefill',ids:[11,22,33],c:3,p:1,title:'最后一段 prefill 已经排好',text:'已安排计算 3 个 prompt token，本批会产生首个输出。调度器为它登记 1 个占位。分块 prefill 的中间段只处理 prompt，跳过这个占位步骤。'},
+ {label:'排 decode',ids:[11,22,33],c:4,p:2,title:'CPU 还没有 42，也能排下一轮',text:'上一步的 K + P − C 等于 1。因此引擎可以安排一个 decode 位置，再登记本轮将产生的输出。现在两批都在途，队列容量会限制继续提交。'},
+ {label:'收 prefill',ids:[11,22,33,42],c:4,p:1,title:'首个样本 42 回到 CPU',text:'42 进入 CPU 侧请求序列，占位从 2 减到 1。K 增 1、P 减 1，二者的和不变；已排的 decode 仍然有效。'},
+ {label:'收 decode',ids:[11,22,33,42,17],c:4,p:0,title:'第二个样本 17 回到 CPU',text:'假设中间没有继续提交，decode 的结果也已回收。此时序列有 5 个已知 token，前 4 个已安排计算，17 可作为下一轮的输入。'}
+];
+choices('ledger-steps',ledgerStates.map(s=>s.label),i=>{
+ const s=ledgerStates[i], k=s.ids.length;
+ byId('known').textContent=k; byId('computed').textContent=s.c; byId('pending').textContent=s.p;
+ byId('ids').innerHTML=s.ids.map((id,j)=>'<span class="token'+(j>=3?' new':'')+'">'+id+'</span>').join('');
+ byId('ledger-desc').innerHTML='<h3>'+s.title+'</h3><p class="explain">'+s.text+'</p>';
+ byId('ledger-formula').textContent='待算量 K + P − C = '+k+' + '+s.p+' − '+s.c+' = '+(k+s.p-s.c);
+});
+modeControls('data-order',order=>{
+ const swapped=order==='swap';
+ const rows=swapped?[['B',7,42],['A',3,17]]:[['A',3,17],['B',7,42]];
+ byId('map-view').innerHTML='<strong>当前行 / 请求</strong><strong>状态槽</strong><strong>输入 token</strong>'+rows.map(([id,slot,token],row)=>{
+  const klass=id==='B'?' class="focus"':'';
+  return '<span'+klass+'>'+row+' / '+id+'</span><span'+klass+'>slot '+slot+'</span><span'+klass+'>'+token+'</span>';
+ }).join('');
+ byId('map-note').textContent='请求 B '+(swapped?'换到第 0 行':'仍在第 1 行')+'，通过自己的槽 7 读出 42。';
+});
+const boundaries=[
+ {label:'EOS / 取消',title:'停止条件与迟到回包',events:['请求的下一批可能已经提交。','前一批回收时命中 EOS，或引擎收到取消请求。','后续批次仍可能带着该请求的结果返回。'],handler:'以回收时的请求状态为准',text:'引擎在处理批结果前处理已收到的 abort。正常回收时逐个追加 token 并检查停止条件，截掉停止点之后的输出。已完成或已移除请求的迟到结果会被跳过。',refs:['settle','late']},
+ {label:'结构化输出',title:'语法掩码依赖上一轮',events:['请求启用结构化输出，且此前还有输出占位。','本批前向可以先提交。','下一次采样所需的语法状态要等旧 token 回收。'],handler:'推迟依赖旧 token 的采样',text:'引擎保存本批调度输出，先回收前一批并更新请求，再计算本批 grammar bitmask、提交采样。前向和采样在这里有不同的等待条件。',refs:['placeholder','grammar']},
+ {label:'推测解码',title:'草稿长度与实际接受数不同',events:['调度阶段把已安排的 draft 数纳入占位。','验证阶段可能拒绝部分草稿。','回收时实际生成数量已经确定。'],handler:'扣除拒绝量，再结清返回量',text:'调度器按被拒绝的草稿数回退已计算长度及相应占位，再按实际返回的 token 结清其余占位。支持情况取决于具体方法和后端，上游测试包含 EAGLE3 和 GPU n-gram。',refs:['reject','settle','tests']},
+ {label:'抢占',title:'旧一轮回包遇到请求重排',events:['请求有在途计算时被抢占。','引擎记录旧计算，重置当前占位。','旧结果可能在请求重排之后到达。'],handler:'区分旧输出与新的请求账本',text:'普通抢占路径可交付旧 token；旧输出不冲减新一轮的占位。需要丢弃旧结果的模式会单独标记，并在回收时跳过。',refs:['stale','late']},
+ {label:'流水线并行',title:'看见队列，还要看 PP 配置',events:['PP 表示流水线并行的级数。','关闭异步调度时，最大在途批次数为 PP。','开启时，最大在途批次数为 PP + 1。'],handler:'同时核对开关和容量',text:'当 PP=1，容量从 1 变为 2。即使关闭异步调度，PP>1 的引擎也可以使用批次队列来填满流水线。',refs:['depth','queue_init']}
+];
+refs.queue_init=[core,218,255,'队列创建与执行入口'];
+choices('boundary-options',boundaries.map(s=>s.label),i=>{
+ const s=boundaries[i];
+ byId('case-title').textContent=s.title;
+ byId('case-events').innerHTML=s.events.map(t=>'<li>'+t+'</li>').join('');
+ byId('case-handler').textContent=s.handler; byId('case-text').textContent=s.text;
+ const links=byId('case-ref'); links.replaceChildren();
+ s.refs.forEach((key,j)=>{
+  if(j) links.append(' · ');
+  const a=document.createElement('a'); a.textContent=refs[key][3];linkRef(a,key);links.append(a);
+ });
+});
+</script>
+</body></html>
