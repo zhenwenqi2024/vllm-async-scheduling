@@ -90,6 +90,20 @@ dialog{position:fixed;border:1px solid var(--line);border-radius:13px;background
 .lab-controls{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px}.lab-controls .fine{grid-column:1/-1;margin-top:0}
 .flow-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}.flow-compare>div{background:#edf1f1;border-left:3px solid #809299;padding:10px 14px}.flow-compare>div+div{background:#e5f3ec;border-left-color:#098267}.flow-compare b{display:block;font-size:15px;margin-bottom:3px}.flow-compare p{font-size:15px;color:#324952}
 @media(max-width:730px){.lab-controls,.flow-compare{grid-template-columns:1fr}.flow-compare{gap:6px}.caption{min-height:0}}
+.spec-chart{margin:0}.spec-chart figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:8px;border-bottom:1px solid #486069;padding-bottom:10px}.spec-chart figcaption strong{font-size:21px}.spec-chart figcaption span,.spec-clock-label{color:#c6d9d8;font-size:14px}
+.spec-trace-group{margin-top:12px}.spec-trace-group h3{font-size:17px;margin:0 0 5px}.spec-lane,.spec-axis{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:8px}.spec-lane{margin:4px 0}.spec-lane>span,.spec-axis>span{font:600 13px var(--mono);color:#ccdade}
+.spec-track{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));height:31px;position:relative;background:repeating-linear-gradient(90deg,#47636a60 0 1px,transparent 1px calc(100% / 14)),#1b363f;border-radius:3px}
+.spec-block{display:grid;place-items:center;min-width:0;margin:2px 1px;border-radius:4px;font-size:14px;line-height:1.1;font-weight:680;color:#102d32;white-space:nowrap}.spec-block.draft{background:#f1cf93}.spec-block.verify{background:var(--blue)}.spec-block.plan{background:var(--mint)}.spec-block.collect{background:#bcd2d3}
+.spec-block abbr{display:none;text-decoration:none}.spec-axis{margin-top:5px}.spec-ticks{display:flex;justify-content:space-between;color:#c6d9d8;font:12px var(--mono)}
+.spec-scrub{margin-top:14px;display:flex;align-items:center;gap:12px}.spec-scrub input{flex:1;margin:0;accent-color:#82e5bc;min-width:60px}.spec-scrub output{color:var(--mint);min-width:4ch;font:650 15px var(--mono)}
+.spec-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px;margin-top:8px;color:#e1efed;font-size:14px}
+.spec-case{margin-top:14px}.spec-case-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.spec-case-head label{font-weight:650}.spec-case-head select{color:var(--green);background:#f4f9f6;border:1px solid #aabfba;border-radius:6px;padding:5px;font-size:15px}
+.spec-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}.spec-flow article{padding-left:14px;border-left:3px solid #bc9870}.spec-flow article:nth-child(2){border-color:#849dde}.spec-flow article:nth-child(3){border-color:#4a9c80}.spec-flow h3{font-size:17px!important}.spec-flow p{font-size:15px;color:#475d63;margin-top:8px;line-height:1.55}
+.spec-tokens{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:9px}.spec-token{display:inline-flex;flex-direction:column;align-items:center;min-width:35px;padding:3px 6px;border-radius:5px;background:#ebeff0;color:#293d44;font:650 16px var(--mono)}.spec-token small{font:12px/1.4 var(--sans)}.spec-token.take{background:#dcf0e5;color:#125a47}.spec-token.miss{background:#fae2df;color:#823e39}.spec-token.tail{color:#525e60;background:#edf0f1}.spec-token.tail b{text-decoration:line-through}.spec-token.fix{background:#e2e8fb;color:#394b88}.spec-token.candidate{background:#f6ead3;color:#6a532a}
+.spec-account{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:#395457}.spec-account b{color:var(--green)}
+.spec-key{display:none}
+@media(max-width:800px){.spec-flow{grid-template-columns:1fr;gap:15px}.spec-block span{display:none}.spec-block abbr{display:inline}.spec-readings{grid-template-columns:1fr}.spec-chart figcaption strong{font-size:19px}.spec-key{display:block;margin-top:7px;color:#c6d9d8;font-size:13px}}
+@media(max-width:400px){.head .brand,.head-actions .btn{white-space:nowrap}.head .brand{gap:5px;font-size:14px}.head-actions .btn{padding:7px 8px}}
 @media print{body{background:white}.head-actions,footer,.actions,.sequence,.choices,dialog,.switch{display:none!important}.slide[hidden],.slide{display:block!important;break-before:page;animation:none}.slide:first-child{break-before:auto}main{display:block}.hero,.grid2,.grid-even{display:block}.panel{margin:10px 0;break-inside:avoid}.dark{print-color-adjust:exact}header{border:0}}
 </style>
 </head>
@@ -156,7 +170,30 @@ dialog{position:fixed;border:1px solid var(--line);border-radius:13px;background
 <section class="slide" id="boundaries" data-name="正确性边界" hidden aria-labelledby="bounds-title">
  <div class="lesson-head"><div class="kicker">在途结果</div><h2 id="bounds-title">哪些地方仍然必须等？</h2><p class="lead">在途批次让“已经提交”和“请求状态已经更新”发生在不同时间。选择场景，查看引擎怎样处理这段时间差。</p></div>
  <div class="choices" id="boundary-options" role="group" aria-label="选择正确性场景"></div>
- <div class="grid-even boundary"><div class="panel"><div class="eyebrow">事件顺序</div><h3 id="case-title"></h3><ol id="case-events" class="facts"></ol></div><div class="panel"><div class="eyebrow">引擎处理</div><h3 id="case-handler"></h3><p id="case-text" class="explain"></p><p class="cite" id="case-ref"></p></div></div>
+ <div class="grid-even boundary"><div class="panel"><div class="eyebrow">事件顺序</div><h3 id="case-title"></h3><ol id="case-events" class="facts"></ol></div><div class="panel"><div class="eyebrow">引擎处理</div><h3 id="case-handler"></h3><p id="case-text" class="explain"></p><p class="cite" id="case-ref"></p><button class="btn" id="case-spec-link" data-go="speculative-decoding" hidden>查看投机解码双时间线</button></div></div>
+</section>
+<section class="slide" id="speculative-decoding" data-name="投机解码：草稿、验证与重排" hidden aria-labelledby="spec-title">
+ <div class="lesson-head"><div class="kicker">投机解码 / SPECULATIVE DECODING</div><h2 id="spec-title">三个草稿只接受一个，下一轮怎么排？</h2><p class="lead">两边都启用投机解码。本轮记作 R0，下一轮记作 R1。关闭异步调度时，CPU 收到 R0 的结果和新草稿后再排 R1；开启后，CPU 可在 GPU 验证 R0 时先给 R1 排位置。</p></div>
+ <figure class="panel dark spec-chart" aria-labelledby="spec-trace-title">
+  <figcaption><strong id="spec-trace-title">同一请求的两轮验证</strong><span>单 GPU · 相对时间示意，非实测耗时</span></figcaption>
+  <div class="spec-trace-group"><h3>关闭异步调度</h3><div id="spec-sync"></div></div>
+  <div class="spec-trace-group"><h3>开启异步调度</h3><div id="spec-async"></div></div>
+  <div class="spec-axis" aria-hidden="true"><span>刻度</span><div class="spec-ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span></div></div>
+  <p class="spec-key">草 = 生成草稿，验 = 目标验证，排 = 调度，收 = 回收。数字表示轮次。</p>
+  <div class="spec-scrub"><label for="spec-at" class="spec-clock-label">对照同一时刻</label><input id="spec-at" type="range" min="0" max="14" step="0.5" value="3"><output id="spec-time" for="spec-at"></output></div>
+  <div class="spec-readings" aria-live="polite"><span id="spec-sync-now"></span><span id="spec-async-now"></span></div>
+ </figure>
+ <div class="panel spec-case">
+  <div class="spec-case-head"><h3>跟踪 token 和占位</h3><div><label for="spec-accepted">本轮接受的草稿数</label> <select id="spec-accepted"><option value="0">0 / 3</option><option value="1" selected>1 / 3</option><option value="2">2 / 3</option><option value="3">3 / 3</option></select></div></div>
+  <div class="spec-flow">
+   <article><h3>草稿模型逐个提出候选</h3><div class="spec-tokens" aria-label="本轮草稿生成顺序"><span class="spec-token"><b>42</b><small>已确认</small></span>→<span class="spec-token candidate">12</span>→<span class="spec-token candidate">34</span>→<span class="spec-token candidate">56</span></div><p>上一轮采到 42 后，草稿模型接着预测 12，再以 12 为条件预测 34，最后预测 56。</p></article>
+   <article><h3>目标模型一次前向验证</h3><div class="spec-tokens" id="spec-verdict"></div><p id="spec-result"></p></article>
+   <article><h3>下一轮用真实结果起步</h3><div class="spec-tokens" id="spec-next-input"></div><p id="spec-next-note"></p></article>
+  </div>
+  <p class="spec-account" id="spec-ledger" aria-live="polite"></p>
+ </div>
+ <p class="fine">示例采用贪心采样、每轮固定 3 个草稿，假设无 EOS 且预算充足。时间线从上一轮末尾生成 R0 草稿开始；切换接受数可查看不同验证结果，两条路径共用同一结果。</p>
+ <p class="cite">v0.34.0 源码 · <a data-ref="specPropose">生成下一组草稿</a> · <a data-ref="specGreedy">贪心接受条件</a> · <a data-ref="specHost">同步获取草稿</a> · <a data-ref="placeholder">异步预留位置</a> · <a data-ref="specOffset">GPU 更新位置</a> · <a data-ref="specFill">GPU 填入真实 ID</a> · <a data-ref="reject">回退未接受数</a> · <a data-ref="settle">结清返回量</a></p>
 </section>
 <section class="slide" id="measure" data-name="启用与性能观测" hidden aria-labelledby="measure-title">
  <div class="lesson-head"><div class="kicker">配置与验证</div><h2 id="measure-title">怎样确认异步调度真的有收益？</h2><p class="lead">先确认当前配置实际启用了异步调度，再对同一批请求做同步与异步对照。低延迟 decode 更容易在时间线上看见主机准备造成的间隙。</p></div>
@@ -170,7 +207,7 @@ vllm serve MODEL --async-scheduling</pre><p class="explain">将 <code>MODEL</cod
  <div class="actions"><button class="btn" data-go="timeline">重看时间线</button><button class="btn" data-go="ledger">重看请求账本</button></div>
 </section>
 </main></div>
-<footer><div class="wrap foot"><div class="progress-info"><div class="number"><b id="page-num">01</b> <span>/ 08</span></div><div class="progress-track" id="progress" aria-hidden="true"></div><span class="foot-name" id="foot-name">机制概览</span></div><div class="nav-controls"><button class="btn" id="prev" aria-label="上一页">上一页</button><button class="btn primary" id="next" aria-label="下一页">下一页</button></div></div></footer>
+<footer><div class="wrap foot"><div class="progress-info"><div class="number"><b id="page-num">01</b> <span>/ <span id="page-total"></span></span></div><div class="progress-track" id="progress" aria-hidden="true"></div><span class="foot-name" id="foot-name">机制概览</span></div><div class="nav-controls"><button class="btn" id="prev" aria-label="上一页">上一页</button><button class="btn primary" id="next" aria-label="下一页">下一页</button></div></div></footer>
 <dialog id="menu" aria-labelledby="menu-title"><div class="dialog-head"><h2 id="menu-title">讲解目录</h2><button class="btn" id="close-menu">关闭</button></div><nav class="menu-list" id="chapters" aria-label="讲解章节"></nav><div class="fine">可用键盘左右方向键翻页。</div></dialog>
 <noscript><p>请启用 JavaScript 以使用翻页、时间线和请求账本。</p></noscript>
 <script>
@@ -195,6 +232,11 @@ const refs = {
  stale:[sched,1861,1896,'抢占 · 标记旧输出'],
  late:[sched,2363,2389,'在途结果 · 忽略或交付'],
  reject:[sched,2392,2410,'投机解码 · 回退拒绝的位置'],
+ specPropose:['vllm/v1/worker/gpu/model_runner.py',2345,2390,'投机解码 · 从已验证结果生成下一组草稿'],
+ specGreedy:['vllm/v1/worker/gpu/spec_decode/rejection_sampler_utils.py',613,635,'投机解码 · 贪心验证'],
+ specHost:[core,749,756,'同步路径 · 回收草稿 ID'],
+ specFill:[inputBatch,454,472,'投机解码 · 下一轮实际输入'],
+ specOffset:[inputBatch,622,633,'GPU 侧按有效长度推进'],
  config:[config,1589,1637,'启用条件 · 自动选择与显式开关'],
  platform:['vllm/platforms/cpu.py',345,347,'平台覆盖 · CPU'],
  tests:['tests/v1/e2e/general/test_async_scheduling.py',45,195,'端到端测试 · 结构化输出与投机解码']
@@ -215,6 +257,7 @@ for (const [i,key] of ['queue','depth','placeholder','settle','map','load','conf
  byId('ref-list').append(a);
 }
 const slides = [...document.querySelectorAll('.slide')];
+byId('page-total').textContent = String(slides.length).padStart(2,'0');
 const menu = byId('menu');
 let pageIndex = 0;
 function go(id) {
@@ -413,6 +456,103 @@ modeControls('data-order',order=>{
  }).join('');
  byId('map-note').textContent='请求 B '+(swapped?'换到第 0 行':'仍在第 1 行')+'，通过自己的槽 7 读出 42。';
 });
+// Stage boundaries use illustrative time units shared by the two modes.
+const specPhases={
+ draft0:{kind:'draft',label:'生成 R0 草稿',short:'草0'},
+ draft1:{kind:'draft',label:'生成 R1 草稿',short:'草1'},
+ verify0:{kind:'verify',label:'验证 R0',short:'验0'},
+ verify1:{kind:'verify',label:'验证 R1',short:'验1'},
+ plan0:{kind:'plan',label:'排 R0',short:'排0'},
+ plan1:{kind:'plan',label:'预排 R1',short:'排1'},
+ collect0:{kind:'collect',label:'回收 R0',short:'收0'},
+ collectPlan1:{kind:'plan',label:'回收并排 R1',short:'排1'}
+};
+const specTraces={
+ sync:{
+  name:'关闭',
+  CPU:[[2,4,'plan0'],[9,11,'collectPlan1']],
+  GPU:[[0,2,'draft0'],[4,7,'verify0'],[7,9,'draft1'],[11,14,'verify1']]
+ },
+ async:{
+  name:'开启',
+  CPU:[[0,2,'plan0'],[2,4,'plan1'],[7,9,'collect0']],
+  GPU:[[0,2,'draft0'],[2,5,'verify0'],[5,7,'draft1'],[7,10,'verify1']]
+ }
+};
+function buildSpecTrace(id,traceData){
+ const container=byId('spec-'+id);
+ for(const unit of ['CPU','GPU']){
+  const lane=document.createElement('div');
+  lane.className='spec-lane';
+  const name=document.createElement('span'); name.textContent=unit;
+  const track=document.createElement('div'); track.className='spec-track';
+  for(const [start,end,key] of traceData[unit]){
+   const phase=specPhases[key];
+   const block=document.createElement('div');
+   block.className='spec-block '+phase.kind;
+   block.style.gridColumn=(start+1)+' / '+(end+1);
+   block.title=phase.label+'（刻度 '+start+'–'+end+'）';
+   block.setAttribute('aria-label',block.title);
+   const long=document.createElement('span'); long.textContent=phase.label;
+   const short=document.createElement('abbr'); short.textContent=phase.short;short.title=block.title;
+   block.append(long,short);track.append(block);
+  }
+  const probe=document.createElement('i'); probe.className='probe'; probe.setAttribute('aria-hidden','true');track.append(probe);
+  lane.append(name,track);container.append(lane);
+ }
+}
+function renderSpecTime(){
+ const at=Number(byId('spec-at').value);
+ byId('spec-time').value=String(at);
+ for(const [id,t] of Object.entries(specTraces)){
+  const cpu=t.CPU.find(([start,end])=>start<=at && at<end);
+  const gpu=t.GPU.find(([start,end])=>start<=at && at<end);
+  const done=at>=t.GPU[t.GPU.length-1][1];
+  const hostAction=cpu?specPhases[cpu[2]].label:'等待在途结果';
+  const deviceAction=gpu?specPhases[gpu[2]].label:'等待 CPU 排批';
+  byId('spec-'+id+'-now').textContent=t.name+' · '+(done?'两轮验证已结束。':'CPU '+hostAction+'，GPU '+deviceAction+'。');
+  byId('spec-'+id).querySelectorAll('.probe').forEach(el=>el.style.left='min('+100*at/14+'%, calc(100% - 2px))');
+ }
+}
+const specDraft=[12,34,56];
+// Each row is a separate hypothetical greedy verification of the same draft.
+const specOutcomes=[
+ {last:81,drafts:[21,22,23]},
+ {last:90,drafts:[71,72,73]},
+ {last:68,drafts:[51,52,53]},
+ {last:99,drafts:[31,32,33]}
+];
+function specToken(id,label,style){
+ const token=document.createElement('span'); token.className='spec-token '+style;
+ const value=document.createElement('b'); value.textContent=id;
+ const caption=document.createElement('small'); caption.textContent=label;
+ token.append(value,caption);return token;
+}
+function renderSpecOutcome(){
+ const accepted=Number(byId('spec-accepted').value);
+ const {last,drafts}=specOutcomes[accepted];
+ const rejected=specDraft.length-accepted;
+ const returned=[...specDraft.slice(0,accepted),last];
+ const verdict=specDraft.map((id,i)=>{
+  if(i<accepted) return specToken(id,'接受','take');
+  if(i===accepted) return specToken(id,'首个拒绝','miss');
+  return specToken(id,'舍弃','tail');
+ });
+ verdict.push(specToken(last,rejected?'纠正':'额外采样','fix'));
+ byId('spec-verdict').replaceChildren(...verdict);
+ const reason=rejected?'在第 '+(accepted+1)+' 个位置，目标模型选 '+last+'，草稿为 '+specDraft[accepted]+'。只保留匹配前缀，再追加 '+last+'。':'三个位置都匹配，目标模型再给出一个额外 token '+last+'。';
+ byId('spec-result').textContent='目标模型并行评估 [42, 12, 34, 56] 的预测位置。'+reason+'本轮输出 ['+returned.join(', ')+']。';
+ byId('spec-next-input').replaceChildren(specToken(last,'起点','fix'),...drafts.map(id=>specToken(id,'新草稿','candidate')));
+ byId('spec-next-note').textContent='若 42 在位置 100，R1 就从位置 '+(101+accepted)+' 的 '+last+' 续写。异步路径可先排 4 个位置；GPU 根据验证结果更新起点，从 '+last+' 生成新草稿，再将这四个 ID 填入 R1。';
+ const ledger=byId('spec-ledger');
+ const title=document.createElement('b');title.textContent='异步路径的 CPU 回收 R0　';
+ ledger.replaceChildren(title,'本轮登记 4 个输出占位；按未接受的草稿数回退 '+rejected+'，再按实际返回数结清 '+returned.length+'。本轮占位贡献为 4 − '+rejected+' − '+returned.length+' = 0。已计算长度回退 '+rejected+' 个位置；R1 已登记的占位仍归 R1。');
+}
+for(const [id,t] of Object.entries(specTraces)) buildSpecTrace(id,t);
+byId('spec-at').addEventListener('input',renderSpecTime);
+byId('spec-accepted').addEventListener('change',renderSpecOutcome);
+renderSpecTime();renderSpecOutcome();
+
 const boundaries=[
  {label:'EOS / 取消',title:'停止条件与迟到回包',events:['请求的下一批可能已经提交。','前一批回收时命中 EOS，或引擎收到取消请求。','后续批次仍可能带着该请求的结果返回。'],handler:'以回收时的请求状态为准',text:'引擎在处理批结果前处理已收到的 abort。正常回收时逐个追加 token 并检查停止条件，截掉停止点之后的输出。已完成或已移除请求的迟到结果会被跳过。',refs:['settle','late']},
  {label:'结构化输出',title:'语法掩码依赖上一轮',events:['请求启用结构化输出，且此前还有输出占位。','本批前向可以先提交。','下一次采样所需的语法状态要等旧 token 回收。'],handler:'推迟依赖旧 token 的采样',text:'引擎保存本批调度输出，先回收前一批并更新请求，再计算本批 grammar bitmask、提交采样。前向和采样在这里有不同的等待条件。',refs:['placeholder','grammar']},
@@ -423,6 +563,7 @@ const boundaries=[
 refs.queue_init=[core,218,255,'队列创建与执行入口'];
 choices('boundary-options',boundaries.map(s=>s.label),i=>{
  const s=boundaries[i];
+ byId('case-spec-link').hidden=!s.refs.includes('reject');
  byId('case-title').textContent=s.title;
  byId('case-events').innerHTML=s.events.map(t=>'<li>'+t+'</li>').join('');
  byId('case-handler').textContent=s.handler; byId('case-text').textContent=s.text;
