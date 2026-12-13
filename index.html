@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f8f9">
-<title>vLLM 异步调度 · 推理引擎手册</title>
+<title>从写出“北京”讲清楚 vLLM 异步调度</title>
 <style>
 :root{color-scheme:light;--paper:#f7f8f9;--ink:#16282e;--muted:#52646b;--line:#d5dfe0;--green:#006955;--mint:#82e5bc;--blue:#a8beff;--dark:#102a32;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -105,67 +105,476 @@ dialog{position:fixed;border:1px solid var(--line);border-radius:13px;background
 @media(max-width:800px){.spec-flow{grid-template-columns:1fr;gap:15px}.spec-block span{display:none}.spec-block abbr{display:inline}.spec-readings{grid-template-columns:1fr}.spec-chart figcaption strong{font-size:19px}.spec-key{display:block;margin-top:7px;color:#c6d9d8;font-size:13px}}
 @media(max-width:400px){.head .brand,.head-actions .btn{white-space:nowrap}.head .brand{gap:5px;font-size:14px}.head-actions .btn{padding:7px 8px}}
 @media print{body{background:white}.head-actions,footer,.actions,.sequence,.choices,dialog,.switch{display:none!important}.slide[hidden],.slide{display:block!important;break-before:page;animation:none}.slide:first-child{break-before:auto}main{display:block}.hero,.grid2,.grid-even{display:block}.panel{margin:10px 0;break-inside:avoid}.dark{print-color-adjust:exact}header{border:0}}
+main,.slide,.hero>*,.lab-test>*,.history-grid>*,.walk-grid>*{min-width:0}
+main{grid-template-columns:minmax(0,1fr)}
+.wrap{overflow-wrap:anywhere}
+.walk-grid,.history-grid,.lab-test,.question-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px;margin-top:16px}
+.walk-grid .panel,.history-grid .panel,.question-grid .panel{padding:clamp(18px,2vw,28px)}
+#walk-tabs button{flex:1 1 auto;white-space:nowrap}
+.walk-host{background:linear-gradient(140deg,#0c2f36,#132b36)}
+.walk-label,.walk-numbers div{font-size:14px;color:#d3e5e3}
+.walk-label{margin-top:18px}
+.walk-host .token{font-size:19px;padding:5px 13px}
+.walk-numbers{display:grid;grid-template-columns:auto 12px auto 12px auto 12px auto;gap:5px;align-items:end;text-align:center;margin:22px 0 10px}
+.walk-numbers b,.walk-numbers>span{display:block;font:600 clamp(28px,3vw,42px)/1.25 var(--mono);color:white}
+.walk-numbers b{margin-top:7px}
+.walk-numbers>span{font-size:21px;align-self:end;line-height:2;color:#aac3c4}
+.walk-numbers div:last-child b,#walk-budget{color:var(--mint)}
+#walk-budget{font-size:16px;line-height:1.65;padding:12px 0;min-height:75px}
+.walk-rows{margin-top:5px;border-top:1px solid #466066;padding-top:12px}
+.walk-rows p{display:grid;grid-template-columns:52px minmax(0,1fr);gap:7px;margin-top:5px}
+.walk-rows b{color:var(--blue)}
+.walk-code,.history-grid article{display:flex;flex-direction:column}
+.walk-code h3,#merge-detail h3{font-size:clamp(20px,1.7vw,25px);letter-spacing:-.015em}
+.walk-code .explain{font-size:16px;margin-bottom:3px}
+.snippet{margin:11px 0 0}
+.snippet a{font:600 13px var(--mono);text-underline-offset:3px}
+.snippet pre{margin:4px 0 0;padding:7px 10px;background:#eef4f2;border-radius:5px}
+.snippet pre>span{display:grid;grid-template-columns:39px minmax(0,1fr);gap:9px;align-items:baseline}
+.snippet i{color:#526a6c;text-align:right;border-right:1px solid #afc9c7;padding-right:8px;font:12px var(--mono)}
+.snippet code{font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:#153e36}
+.walk-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:16px}
+.history-grid{grid-template-columns:minmax(315px,.84fr) minmax(0,1.22fr)}
+#merge-list{display:grid;gap:6px}
+#merge-list button{display:grid;align-items:center;text-align:left;grid-template-columns:1.12fr 1.1fr auto;gap:7px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:13px 16px}
+#merge-list button:hover,.options button:hover{background:#eff7f2;border-color:#93b8a4}
+#merge-list button[aria-pressed=true]{color:white;background:#11353c;border-color:#11353c}
+#merge-list button[aria-pressed=true] span{color:var(--mint)}
+#merge-list time,#merge-list span,#extra-merges time{font:14px var(--mono)}
+#merge-detail .eyebrow{margin:4px 0 18px;font-size:14px}
+#merge-detail p{line-height:1.8}
+.merge-thought{margin-top:14px;background:#edf5f0;border-left:3px solid #26967c;padding:12px 15px}
+summary{color:var(--green);cursor:pointer;font-weight:600}
+#more-pr{margin:17px 0 10px}
+#extra-merges p{display:grid;grid-template-columns:105px 10px 105px 10px 100px minmax(0,1fr);gap:6px;margin-top:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+#extra-merges p span{grid-column:6}
+.question-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:14px}
+.question h3{min-height:4.2em;font-size:18px;line-height:1.45}
+.options{display:grid;gap:7px;margin-top:12px}
+.options button{background:white;border:1px solid #bccccc;border-radius:6px;text-align:left;padding:9px 12px;font-size:15px;font-weight:550}
+.options button[aria-pressed=true]{background:#d8f4e8;color:#095448;border-color:#0a7657}
+.options button.wrong{background:#fff1e4;border-color:#bd6b2a;color:#803612}
+.question p:not(:empty){margin:15px 0 8px;line-height:1.65;font-size:15px}
+.question a{font-size:14px}
+.lab-test{background:#eaf0ef;padding:18px 22px;border-radius:10px;align-items:start}
+.lab-test h3{margin-bottom:8px}
+.lab-test .fine{margin-top:0}
+.lab-test pre{margin:6px 0;padding:10px 13px}
+.lab-test details p{margin-top:6px}
+#score{color:var(--green);font-weight:bold}
+.field-note{font-size:14px;margin-top:8px;overflow-wrap:anywhere}
+.field-note p{margin-top:7px}.field-note b{margin-right:9px}
+#merge-detail .cite+.cite{margin-top:6px}
+@media(max-width:520px){.lesson-head h2{text-wrap:balance}.lesson-head .lead{font-size:15px}.field-note a{overflow-wrap:anywhere}}
+.intro-title{font-size:clamp(21px,1.85vw,28px)}
+@media(min-width:731px) and (max-height:820px){main{padding:22px 0}.head{min-height:56px}.foot{min-height:64px}.lesson-head{margin-bottom:16px}.lesson-head h2{font-size:32px}.walk-code .explain,.lead{font-size:15px}.walk-grid .panel{padding:18px}.walk-host .panel-head{padding-bottom:10px}.walk-numbers{margin-top:12px}.walk-label{margin-top:10px}.walk-grid{margin-top:12px}.walk-code .snippet{margin-top:6px}.walk-nav{padding-top:12px}}
+@media(max-width:900px){.question-grid{grid-template-columns:1fr}.question h3{min-height:auto}.walk-numbers{gap:2px}.walk-numbers div{font-size:13px}.walk-host .token{font-size:16px;padding:5px 9px}#extra-merges p{display:block}#extra-merges p span{display:block;margin-top:5px}}
+@media(max-width:800px){.walk-grid,.history-grid,.lab-test{grid-template-columns:minmax(0,1fr);gap:12px}.walk-label{margin-top:12px}.walk-numbers{margin:12px 0 4px}#walk-budget{min-height:0;font-size:15px}.walk-rows p{font-size:15px}.snippet code{font-size:13px}.snippet pre{padding:7px}.snippet pre>span{grid-template-columns:30px minmax(0,1fr);gap:6px}.snippet i{font-size:11px;padding-right:5px}#walk-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#walk-tabs button{font-size:14px;padding:8px 3px}#merge-list button{padding:9px 12px}#merge-list time,#merge-list span{font-size:13px}.lab-test{padding:16px}.walk-nav .btn{font-size:14px;padding:8px 10px}.actions{margin-top:14px}.topics{margin-top:15px}.question-grid{gap:10px}.walk-host .panel-head{padding-bottom:11px}.walk-host .tokenstrip{margin:4px 0}.walk-grid .panel{padding:15px}.walk-host .token{padding:4px 8px}.walk-rows{padding-top:8px}.walk-numbers b{margin-top:3px}.intro-title br{display:none}}
+@media(max-width:420px){.walk-nav .btn{padding-inline:8px}.brand .divider,.brand>span:last-child{display:none}.btn{white-space:normal}.actions .btn{padding-inline:12px}.nav-controls{gap:6px}.nav-controls .btn{padding:8px}.progress-info{gap:5px}.walk-numbers div{font-size:12px}.walk-numbers b{font-size:26px}.walk-numbers>span{font-size:16px}#merge-list button{padding:9px 8px;font-size:14px}.topics{gap:6px 9px}.walk-code .explain{font-size:15px}}
+@media print{.walk-nav,#walk-tabs,.options,#score{display:none}}
+
+body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8aebc1;--peach:#ffce91}
+.reading{background:#f6f8f7}
+.reading header .version,.reading footer{display:none}
+.reading .wrap{max-width:1210px}
+.reading main{min-height:0;padding:0;align-content:start}
+.reading .head{min-height:60px}
+.reading .brand{font-size:16px}
+.reading .brand b{font-size:24px}
+#restart-class{font-size:14px;border:0;background:transparent;color:var(--green);font-weight:650;padding:6px}
+.reading #restart-class{display:none}
+.primer{padding:0;min-width:0}
+.story-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:24px 0 30px}
+.story-nav button{display:flex;gap:8px;align-items:center;justify-content:flex-start;border:none;border-top:3px solid #d3dedb;padding:10px 0 0;background:transparent;font-weight:580;font-size:15px;color:#5d706e}
+.story-nav button span{font:600 13px var(--mono);opacity:.82}
+.story-nav button[aria-current],.story-nav button:hover{color:var(--green);border-color:#078968}
+.primer h1,.primer h2{font:740 clamp(29px,3.1vw,44px)/1.25 var(--sans);letter-spacing:-.035em;text-wrap:balance;margin:0;color:#122e34}
+.intro-line{font-size:clamp(16px,1.35vw,19px);margin:11px 0 22px;line-height:1.74;color:#435d62}
+.host-txt{color:#5141a0}.device-txt{color:#026448}
+.board{padding:23px clamp(22px,3.2vw,43px);border-radius:15px;background:var(--ocean);color:white}
+.board-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#cce0e2;font-size:15px}
+.board-heading>span:first-child{font-weight:650;color:white;letter-spacing:.02em}
+.board-heading>span:last-child{font-size:14px}
+.letters{display:flex;gap:clamp(6px,1.2vw,15px);justify-content:center;margin:37px auto 33px}
+.letters span{display:grid;place-items:center;background:#213f49;width:min(10%,92px);font-size:clamp(29px,4.2vw,58px);aspect-ratio:1/1;line-height:1;font-weight:650;border-radius:9px;border:1px solid #41606a}
+.letters .blank{border:2px dashed #79949a;background:transparent}
+.letters .written{color:#103732;background:var(--aqua);border-color:var(--aqua);animation:show-word .35s ease-out}
+@keyframes show-word{from{transform:translateY(-5px);opacity:.3}to{transform:translateY(0);opacity:1}}
+.prompt-read{border-top:1px solid #375962;padding:17px 0 0;text-align:center;font-size:clamp(16px,1.5vw,20px);letter-spacing:.02em}
+.prompt-read span{font-size:15px;color:#bed7d6;margin-right:15px}.prompt-read b{color:var(--aqua);padding-inline:4px}
+.take{font-size:clamp(16px,1.34vw,19px);color:#365156;padding:2px 0 2px 17px;border-left:4px solid #2a9676;margin-top:22px;line-height:1.8;min-height:3.55em}
+.take strong{color:#123b34;margin-right:5px}
+#story-controls{margin:26px auto 22px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+#story-controls .btn{font-size:16px;font-weight:660;padding:11px 20px;min-height:46px}
+#story-controls .primary{min-width:200px}
+.relay{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin:29px 0 22px}
+.relay button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;border-radius:9px;padding:18px 16px;background:#1c3e48;border:1px solid #45626b;position:relative;text-align:left}
+.relay button:not(:last-child):after{content:"→";position:absolute;left:calc(100% + 6px);top:calc(50% - 21px);font-size:24px;font-weight:500;color:#b5ccce}
+.relay button:hover{border-color:#b7e2d9}
+.relay button span{font:bold 14px/1.3 var(--mono);color:var(--violet)}
+.relay .compute span{color:var(--aqua)}
+.relay button b{font-size:clamp(18px,1.65vw,23px);margin:3px 0 0;line-height:1.5}
+.relay button small{font-size:15px;color:#d4e8eb}
+.relay button[aria-pressed=true]{background:var(--violet);border-color:var(--violet)}
+.relay .compute[aria-pressed=true]{background:var(--aqua);border-color:var(--aqua)}
+.relay button[aria-pressed=true]>*{color:#142e35}
+#relay-live{border-top:1px solid #3c5f67;padding-top:18px;font-size:18px}
+.clock-trace{margin:28px 0 0}
+.strip{display:grid;grid-template-columns:53px minmax(0,1fr);gap:14px;align-items:center;margin:12px 0}
+.strip>span{font:650 16px var(--mono);color:#cee0e4}
+.rail{position:relative;height:54px;background:repeating-linear-gradient(90deg,#44606a 0 1px,transparent 1px 10%),#183942;border-radius:4px}
+.seg{display:grid;place-items:center;position:absolute;top:3px;bottom:3px;border-radius:5px;border:1px solid #102f37;color:#12363b;line-height:1.3;white-space:nowrap;text-align:center;font-weight:650;font-size:clamp(14px,1.35vw,19px)}
+.seg b{font-weight:680}.seg em{display:none;font-style:normal}
+.plan{background:var(--violet);color:#211e47}
+.calc{background:var(--aqua)}
+.pause{background:repeating-linear-gradient(125deg,#fed397 0 6px,#f1ba77 6px 9px);color:#502a0c}
+.muted{background:#264850;color:#c4d4d9}
+.scale-row>div{display:flex;justify-content:space-between;font:14px var(--mono);color:#bed4db}
+.scale-row>span{font:14px var(--sans)}
+.gap-sum{margin-top:26px;padding:20px 0 0;border-top:1px solid #40616b;display:flex;justify-content:center;align-items:center;gap:clamp(11px,2.1vw,32px);font-size:clamp(16px,1.6vw,21px);font-weight:600;color:var(--aqua)}
+.gap-sum i{font-style:normal;color:#afc6cd}.gap-sum strong{color:white}.gap-sum .peach{color:var(--peach)}
+.pick-sentence{font-size:clamp(32px,3.7vw,50px);letter-spacing:.09em;text-align:center;margin:22px 0 30px;font-weight:650}
+.ghost-letter,.silent-letter{margin-left:10px;border-radius:8px;font:600 .92em/1.3 var(--mono);width:1.45em;display:inline-block;border:2px dashed #b5cbd0;letter-spacing:0}
+.silent-letter{border-color:#5d7a81;color:#93aab1}
+.ghost-letter.reserved{background:var(--violet);color:#251f43;border:2px solid var(--violet)}
+.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-bottom:6px;max-width:830px;margin:auto}
+.pick-grid button{border-radius:8px;background:#1c404a;color:#fff;border:1px solid #709299;display:flex;gap:14px;align-items:center;justify-content:center;font-size:clamp(16px,1.45vw,20px);font-weight:650;padding:16px}
+.pick-grid button em{font:600 18px var(--mono);padding:4px 8px;background:#f8ffff1c;border-radius:4px}
+.pick-grid button:hover{border-color:#f3ffff}
+.pick-grid button[aria-pressed=true]{background:var(--aqua);color:#173233}
+#do-compute[aria-pressed=true]{background:var(--peach)}
+.duet{padding-top:16px;padding-bottom:14px}
+.duet .board-heading{border-bottom:1px solid #3d6068;padding-bottom:9px}
+.playbar{display:flex;align-items:center;gap:10px}
+#play-compare{border:1px solid #7e9fa5;border-radius:6px;padding:5px 11px;background:#234b54;font-weight:610;font-size:14px;color:#fff}
+#now-ms{font:650 15px var(--mono);color:var(--aqua);min-width:95px;text-align:right}
+.duet .clock-trace{margin:10px 0}
+.duet-label{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.duet-label>span{color:#d3e5e6;font:600 14px var(--mono)}
+.duet .strip{margin:4px 0}
+.duet .rail{height:36px}
+.duet .seg{font-size:15px}
+.duet .later{opacity:.68}
+.duet .live-now{box-shadow:inset 0 0 0 2px #fff}
+.now-line{position:absolute;background:#fff;width:2px;z-index:2;top:-2px;bottom:-2px;box-shadow:0 0 0 1px #11272a44;pointer-events:none}
+.scrubber{display:flex;gap:14px;align-items:center;color:#c6d8e1;font:14px var(--mono);white-space:nowrap;min-width:0;padding-top:3px}
+.scrubber input{min-width:0;margin:0;accent-color:var(--aqua)}
+.story-foot,.eos-note{color:var(--muted);font-size:14px;margin-top:12px}
+.why-layout{display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.35fr);gap:16px}
+.why-tabs{display:grid;gap:9px}
+.why-tabs button{display:flex;align-items:baseline;gap:15px;text-align:left;font-size:clamp(16px,1.5vw,19px);font-weight:650;background:white;border:1px solid var(--line);padding:15px 17px;border-radius:9px;color:var(--ink)}
+.why-tabs button span,.why-tabs button small{color:#47626a;display:block;font-size:14px;font-weight:500;margin-top:5px}
+.why-tabs button[aria-pressed=true]{background:var(--ocean);color:white}
+.why-tabs button[aria-pressed=true] span,.why-tabs button[aria-pressed=true] small{color:var(--aqua)}
+.why-code{padding:22px 25px;background:white;border:1px solid var(--line);border-radius:11px;min-width:0}
+.why-code h3{font-size:22px;margin-bottom:8px}
+.why-code p{color:#3e595c}
+.why-links{display:flex;gap:6px 17px;flex-wrap:wrap;margin-top:15px;font-size:14px;align-items:center}
+.why-links button{border:0;background:transparent;color:var(--green);font-weight:bold;padding:0}
+.eos-note{font-size:16px;margin-top:19px}
+.eos-note p{margin:8px 0}
+@media(min-width:761px) and (max-height:790px){
+ .story-nav{margin:16px 0 18px}.reading .head{min-height:54px}
+ .primer h1,.primer h2{font-size:33px}.intro-line{font-size:16px;margin:8px 0 15px}
+ .board{padding:19px 30px}.duet{padding:12px 24px}
+ .take{margin-top:16px;font-size:16px}
+ .letters{margin:28px 0}
+ #story-controls{margin-top:18px}.duet .rail{height:32px}
+ .duet .clock-trace{margin:7px 0}.duet .board-heading{padding-bottom:6px}
+ .story-foot{margin-top:6px;font-size:13px}
+ .why-tabs button{padding:10px 16px}
+}
+@media(max-width:910px){.relay{gap:22px}.relay button{padding:14px 10px}.relay button:not(:last-child):after{left:calc(100% + 4px);font-size:16px;top:calc(50% - 14px)}.relay button small{font-size:13px}.why-layout{grid-template-columns:1fr}.why-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.why-tabs button{padding:12px;gap:6px}.why-tabs button small{font-size:13px}}
+@media(max-width:760px){
+ .reading .head{min-height:52px}.reading .wrap{padding-inline:16px}.story-nav{gap:4px 9px;margin:16px 0 20px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .story-nav button{font-size:13px;border-top:2px solid #d3dedb;padding:5px 0;gap:5px;justify-content:center}.story-nav button span{font-size:11px}
+ .primer h1,.primer h2{font-size:clamp(24px,5vw,31px);line-height:1.3;text-wrap:pretty}.intro-line{font-size:16px;margin:10px 0 16px}.take{font-size:16px;line-height:1.7;padding-left:12px;margin-top:16px}
+ .board{padding:16px;border-radius:12px}.board-heading{font-size:14px}.board-heading>span:last-child{font-size:12px}.letters{gap:4px;margin:18px 0 22px}.letters span{width:12%;font-size:clamp(19px,5.7vw,35px);border-radius:5px}.prompt-read{font-size:15px;line-height:1.7;padding-top:12px;text-align:left}.prompt-read span{display:block;margin:0 0 3px}
+ .relay{grid-template-columns:1fr;margin:13px 0;gap:6px}.relay button{flex-direction:row;align-items:center;padding:9px;gap:8px}.relay button:not(:last-child):after{display:none}.relay button b{font-size:16px;margin:0}.relay button span{font-size:12px}.relay button small{margin-left:auto;font-size:12px}#relay-live{font-size:15px;line-height:1.55;padding-top:11px}
+ .strip{grid-template-columns:33px minmax(0,1fr);gap:7px;margin:8px 0}.strip>span{font-size:13px}.time-board .seg{font-size:13px}.seg b{display:none}.seg em{display:block}.rail{height:39px}.scale-row>div{font-size:12px}
+ .gap-sum{font-size:14px;gap:4px;margin-top:14px;padding-top:13px;flex-wrap:wrap}.gap-sum b{display:inline-block}.pick-grid{grid-template-columns:1fr;gap:8px}.pick-grid button{padding:10px 12px;justify-content:flex-start}.pick-sentence{font-size:clamp(24px,7vw,36px);margin:24px 0}
+ #story-controls{gap:8px;margin:19px 0 25px}#story-controls .btn{font-size:14px;padding:10px 12px}#story-controls .primary{min-width:0}.duet{padding:12px}.duet-label{font-size:14px}.duet-label>span{font-size:13px}.playbar{gap:5px}#play-compare{font-size:12px;padding:4px 8px}#now-ms{font-size:12px;min-width:64px}.duet .rail{height:33px}
+ .story-foot{font-size:13px}.why-tabs{grid-template-columns:1fr;gap:6px}.why-tabs button{padding:8px 12px;gap:9px}.why-tabs button small{display:none}.why-code{padding:16px}.why-code h3{font-size:19px}.eos-note{font-size:15px}
+}
+@media(max-width:455px){.reading .brand>span:last-child{display:inline;font-size:14px}.reading .brand .divider{display:none}.reading .brand .mark{margin-right:2px}.time-board .seg{font-size:12px}.time-board .plan em{letter-spacing:-.04em}body:not(.reading) .head .brand>span:last-child,body:not(.reading) .head .divider{display:none}.gap-sum{font-size:13px}.why-code .snippet code{font-size:12px}}
+@media(max-width:360px){.relay button small,.story-nav button span,.reading .brand b{display:none}.time-board{padding-inline:10px}.reading .wrap{padding-inline:12px}.primer .intro-line{font-size:15px}.gap-sum{font-size:12px}.time-board .seg{font-size:11px}.board-heading span{font-size:12px}}
+.scrubber{display:grid;grid-template-columns:53px minmax(0,1fr);align-items:start;gap:14px}
+.scrubber>span{font:13px var(--sans)}.scrubber input{display:block;width:100%;height:16px}
+.time-numbers{display:flex;justify-content:space-between;font:12px/1.1 var(--mono);margin-top:2px}
+@media(max-width:760px){.scrubber{grid-template-columns:33px minmax(0,1fr);gap:7px}}
+@media print{#story-controls,.story-nav{display:none!important}}
+
+.story-nav{grid-template-columns:repeat(9,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.story-nav button{font-size:15px;gap:6px;white-space:nowrap}
+.reading .head-actions .jump-lesson,.inline-hop{border:0;background:none;font-weight:650;color:#046650;padding:4px 0;cursor:pointer}
+.head-actions .jump-lesson{display:none}
+.reading .head-actions .jump-lesson{display:block;font-size:15px}
+.head-actions{gap:20px}
+.flow-grid{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:8px 10px;margin:18px 0}
+.flow-grid .flabel{align-self:center;color:var(--violet);font:650 16px var(--mono);grid-row:1;grid-column:1}
+.flow-grid .flabel+.flabel{grid-row:2;color:var(--aqua)}
+.flow-grid button{grid-column:var(--column);grid-row:1;position:relative;display:grid;gap:3px;align-content:center;justify-items:start;text-align:left;border:1px solid #71859a;color:white;background:#25464d;border-radius:8px;padding:10px 12px;font-weight:660;font-size:17px}
+.flow-grid small{font:600 13px/1.5 var(--mono);color:var(--violet)}
+.flow-grid .device{grid-row:2}.flow-grid .transfer{grid-row:1/3;align-self:center}
+.flow-grid .device small{color:var(--aqua)}.flow-grid .transfer small{color:var(--peach)}
+.flow-grid button:hover{border-color:white}.flow-grid button[aria-pressed=true]{background:var(--violet);color:var(--ocean)}
+.flow-grid .device[aria-pressed=true]{background:var(--aqua)}.flow-grid .transfer[aria-pressed=true]{background:var(--peach)}
+.flow-grid [aria-pressed=true] small{color:var(--ocean)}
+.flow-links,.revision-src,.trace-controls,.r-hd{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.flow-links{padding:13px 0 3px;border-top:1px solid #42636d}
+.flow-links code,.revision-src code{overflow-wrap:anywhere;font:550 15px/1.55 var(--mono)}
+.flow-links code,.flow-links a,#flow-text b{color:var(--aqua)}.flow-links a,.revision-src span{font-size:14px}
+#flow-text p{color:#edf7f7;margin:7px 0 0;font-size:16px;line-height:1.65}
+.split-note{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.split-note>div{border-left:4px solid #766aba;padding-left:12px;font-size:16px;color:#435d62}.split-note b{color:var(--ocean);margin-right:8px}
+.split-note>div+div{border-color:#ee9e57}
+.rev-tabs{display:flex;gap:12px;margin:18px 0}
+.rev-tabs button{flex:1 1 auto;border:1px solid var(--line);border-radius:8px;min-height:42px;font-size:16px;color:var(--ink);background:white;font-weight:640}
+.rev-tabs button[aria-pressed=true],.rev-tabs button:hover{background:var(--forest);color:white}
+.rev-main{display:grid;grid-template-columns:1.15fr 1fr;align-items:start;gap:24px}
+.rev-main article h3{font-size:22px;line-height:1.5;margin:2px 0 13px}
+.rev-main p{display:grid;grid-template-columns:48px 1fr;gap:6px;color:#365156;font-size:16px;line-height:1.6;margin:10px 0}.rev-main p b{color:var(--green)}
+.rev-main .board{padding:16px 22px}.rev-main .board>small{color:#bfd7dc}
+.rev-mini>span{display:block;margin-bottom:6px;font-weight:700}.rev-mini{margin-bottom:13px}
+.rev-mini div{display:grid;grid-template-columns:44px 1.6fr 1fr;align-items:center;margin-block:4px;gap:4px}.rev-mini b{text-align:center;font-size:15px;padding:6px 0;border-radius:4px;color:#183941}
+.revision-src{border-top:1px solid var(--line);margin:12px 0 8px;padding:13px 0 0}
+.lab-board{padding:14px 27px}.lab-board .board-heading{padding-bottom:10px;border-bottom:1px solid #385860;flex-wrap:wrap}
+.trace-switch{display:flex;gap:6px}
+.trace-switch button,.trace-controls select{font-size:14px;color:#d8ecec;border:1px solid #537079;padding:5px 10px;border-radius:6px;background:#20434b}
+.trace-switch button[aria-pressed=true]{color:#14343a;background:var(--aqua);border-color:var(--aqua);font-weight:700}
+.trace-controls{color:#cbe1e5;margin-top:6px;font-size:14px}.trace-controls select{margin-left:6px}
+.r-hd{margin:10px 0 5px;font-size:16px}.r-hd span{color:var(--peach);font:600 14px var(--mono)}
+.r-track{display:grid;gap:12px;grid-template-columns:50px minmax(0,1fr);margin:4px 0;align-items:center;font:600 15px var(--mono);color:#d5e4e7}
+.r-rail{background:#20424b;position:relative;height:31px;border-radius:4px;overflow:hidden}
+.r-piece{display:grid;place-items:center;position:absolute;inset-block:0;font:650 14px var(--sans);border-radius:2px;white-space:nowrap;color:#0f3036}
+.r-piece.sampling{background:#55bca2}.r-piece.stored{background:#9487ee}.r-piece.loaded{background:#087a5a}.r-piece.copy{background:#8dc4ff}
+.r-rail em{position:absolute;top:50%;transform:translateY(-50%);font:550 14px/1.25 var(--sans);color:#e0dbff}
+.left-end{left:12%}.right-end{right:25%}.near{right:3%}.before-prepare{right:4%;font-size:12px!important}
+.tick-r>div{display:flex;justify-content:space-between}.tick-r{font:400 12px/1.4 var(--mono)}
+.met-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;margin:18px 0}
+#metrics{line-height:1.72;font-size:15px}#metrics table{border-collapse:collapse;width:100%;font-size:14px}#metrics td,#metrics th{padding:6px 7px;text-align:right;border-bottom:1px solid var(--line)}#metrics :is(th,td):first-child{text-align:left}#metrics th{background:#e2efec}.met-grid b{color:var(--forest)}
+@media(max-height:790px) and (min-width:761px){.story-nav{margin:12px 0 16px}.lab-board{padding-block:10px}.r-rail{height:28px}.r-hd{margin-top:6px}.lab-board .board-heading{padding-bottom:6px}#story-controls{margin:14px 0}.eos-note{margin-top:8px}.take{min-height:0}.trace-controls{margin-top:3px}.flowdesk{padding-block:16px}}
+@media(max-width:1100px){.story-nav button span{display:none}.story-nav button{font-size:14px}.flow-grid{gap:6px;grid-template-columns:40px repeat(6,minmax(0,1fr))}.flow-grid button{padding:8px 5px;font-size:15px}.rev-main{gap:16px}}
+@media(max-width:850px){.rev-main,.met-grid{grid-template-columns:1fr}.reading .head-actions{gap:10px}.story-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}.story-nav button span{display:inline}.story-nav button{padding:6px 0 0}.flow-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.flow-grid .flabel{display:none}.flow-grid button,.flow-grid .device,.flow-grid .transfer{grid-column:auto;grid-row:auto;align-self:stretch}.flow-grid button{padding:10px}.split-note{grid-template-columns:1fr;gap:10px}}
+@media(max-width:660px){.reading .head-actions .jump-lesson{display:none}.story-nav{margin:12px 0 18px;gap:7px}.story-nav button{font-size:13px;gap:4px}.story-nav button span{font-size:11px}.flowdesk,.rev-main .board,.lab-board{padding:14px}.flow-grid small{font-size:11px}.flow-grid button{font-size:14px;padding:8px 5px}.rev-tabs{gap:6px}.rev-tabs button{font-size:13px;padding:6px}.revision-src code,.flow-links code{font-size:13px}.rev-mini b{font-size:13px}.r-rail em,.r-piece{font-size:11px}.r-track{grid-template-columns:31px minmax(0,1fr);gap:7px;font-size:12px}.near{left:46%}.r-rail{height:26px}.trace-switch button{font-size:13px;padding:5px 7px}.trace-controls{font-size:12px}.r-hd,.r-hd span{font-size:14px}#metrics table{font-size:12px}#metrics td,#metrics th{padding:5px 2px}}
+@media(max-width:660px){.r-rail em.near,.r-rail em.before-prepare{left:auto;right:1%;font-size:10px!important}.r-rail em.before-prepare{display:none}}
+@media(max-width:360px){.story-nav button span{display:none}}
+
+#diagram-view{width:min(1400px,96vw);max-width:96vw;max-height:95svh;padding:12px;background:#f7faf9}
+#diagram-view img{display:block;width:100%;max-height:calc(95svh - 82px);object-fit:contain}
+#diagram-view .dialog-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px;margin:0 0 6px;gap:10px}
+#diagram-view a,.offline-link a{font-weight:650;color:var(--green);font-size:15px}
+.offline-link{padding-block:10px}.inline-hop{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:550px){#diagram-view .dialog-head{flex-wrap:wrap}#diagram-caption{font-size:14px}}
 </style>
 </head>
-<body>
+<body class="reading">
 <header><div class="wrap head">
-  <button class="brand" id="home" aria-label="推理引擎手册，回到封面"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><b>vLLM</b><span class="divider"></span><span>推理引擎手册</span></button>
-  <div class="head-actions"><a class="version" href="https://github.com/vllm-project/vllm/releases/tag/v0.34.0" target="_blank" rel="noopener">v0.34.0</a><button class="btn" id="open-menu" aria-haspopup="dialog"><span class="menu-icon" aria-hidden="true"></span>讲解目录</button></div>
+  <button class="brand" id="home" aria-label="异步调度，回到入门示例"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><b>vLLM</b><span class="divider"></span><span>异步调度</span></button>
+  <div class="head-actions"><button class="jump-lesson" data-go="after">CPU / NPU 对比</button><button class="jump-lesson" data-go="measured">真机实测</button><button id="restart-class">回到入门</button><a class="version" href="https://github.com/vllm-project/vllm/releases/tag/v0.34.0" target="_blank" rel="noopener">v0.34.0</a><button class="btn" id="open-menu" aria-haspopup="dialog"><span class="menu-icon" aria-hidden="true"></span>讲解目录</button></div>
 </div></header>
 <div class="wrap"><main id="deck">
-<section class="slide" id="overview" data-name="机制概览" aria-labelledby="hero-title">
+<section class="slide primer" id="start" data-name="从写出北京讲异步调度" aria-labelledby="story-title">
+ <div class="story-nav"></div>
+ <h1 id="story-title">模型怎样写出“北京”两个字？</h1>
+ <p class="intro-line">假设模型每轮只写一个字。写出了“北”，为什么还不能马上接着写“京”？跟着下面这句话走两轮。</p>
+ <div class="board word-board">
+  <div class="board-heading"><span>一句话，分两轮写完</span><span id="word-phase"></span></div>
+  <div class="letters" id="letters" aria-live="polite"></div>
+  <div class="prompt-read" id="prompt-read"></div>
+ </div>
+ <div class="take" id="word-take" aria-live="polite"></div>
+</section>
+<section class="slide primer" id="before" data-name="原来的流程" hidden aria-labelledby="before-title">
+ <div class="story-nav"></div>
+ <h2 id="before-title">原来，每算完一个字，都要先交回结果</h2>
+ <p class="intro-line"><b class="host-txt">CPU 负责安排任务</b>，<b class="device-txt">NPU 负责运行模型</b>。NPU 是专门做这类计算的芯片。为了判断请求是否已经结束，原来的 CPU 会先等结果。</p>
+ <div class="board">
+  <div class="board-heading"><span>原来的做法 · 同步调度</span><span>从左往右看</span></div>
+  <div id="relay" class="relay" role="group" aria-label="四个动作，选择查看详情"></div>
+  <div id="relay-live" aria-live="polite"></div>
+ </div>
+ <div class="take" id="relay-take"></div>
+</section>
+<section class="slide primer" id="gap" data-name="问题出在哪" hidden aria-labelledby="gap-title">
+ <div class="story-nav"></div>
+ <h2 id="gap-title">“北”已经算出来了，NPU 为什么停了？</h2>
+ <p class="intro-line">把刚才的动作放到同一条时间轴上。从第一轮计算开始计时，假设算一个字用 4 毫秒，排下一轮用 2 毫秒。为方便对照，暂不计结果传回的时间。</p>
+ <div class="board time-board">
+  <div class="board-heading"><span>同步调度 · 同一条请求</span><span>示意时间，单位为毫秒</span></div>
+  <div id="gap-chart"></div>
+  <div class="gap-sum"><span>算“北” <b>4</b></span><i>+</i><span class="peach">空等 <b>2</b></span><i>+</i><span>算“京” <b>4</b></span><i>=</i><strong>10 毫秒</strong></div>
+ </div>
+ <div class="take"><strong>NPU 已经有了“北”，还缺第二轮的任务安排。</strong>同步调度要求 CPU 先收到“北”，再安排下一轮。例子里只有这一条请求，NPU 在中间两毫秒没有别的活可做。</div>
+</section>
+<section class="slide primer" id="choose" data-name="哪一步能提前" hidden aria-labelledby="choose-title">
+ <div class="story-nav"></div>
+ <h2 id="choose-title">第一个字还没算出来，能提前做什么？</h2>
+ <p class="intro-line">回到第一轮。假设你负责安排任务，只知道模型这轮会给出一个字，还不知道具体是哪个字。</p>
+ <div class="board pick-board">
+   <div class="board-heading"><span>第 1 轮正在计算</span><span>CPU 的视角</span></div>
+   <div class="pick-sentence">中国的首都是<span class="ghost-letter" id="ghost-letter">?</span><span class="silent-letter">…</span></div>
+   <div class="pick-grid">
+    <button id="do-plan"><em>A</em> 先给下一个输入留一格</button>
+    <button id="do-compute"><em>B</em> 直接开始算第二个字</button>
+   </div>
+ </div>
+ <div class="take" id="pick-answer" role="status">选一个动作试试。想想看，哪个动作只需要知道<strong>有几个字</strong>，哪个必须知道<strong>具体是哪个字</strong>？</div>
+</section>
+<section class="slide primer" id="after" data-name="改完再对照" hidden aria-labelledby="after-title">
+ <div class="story-nav"></div>
+ <h2 id="after-title">怎样让 NPU 算完“北”就接着算“京”？</h2>
+ <p class="intro-line">原来，CPU 要等“北”传回来才排下一轮。现在，NPU 算“北”时，CPU 就能先排好下一轮。这就是异步调度。</p>
+ <div class="board time-board duet">
+  <div class="board-heading"><span>原理示意 · 拖动滑块看变化</span><div class="playbar"><button id="play-compare">▶ 播放</button><span id="now-ms">0 毫秒</span></div></div>
+  <div id="both-charts"></div>
+  <div class="scrubber"><span>毫秒</span><div><input type="range" min="0" step="0.1" max="10" value="5" aria-label="观察两条时间线的时刻" id="compare-range"><div class="time-numbers"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div></div></div>
+ </div>
+ <div id="compare-note" class="take" aria-live="polite"></div>
+ <p class="story-foot">CPU 仍会收结果、检查是否结束。示例假设完全重叠，省略传输等开销。<button class="inline-hop" data-drawing="CPU-NPU">查看整图</button>　<button class="inline-hop" data-go="measured">切到真机实测 →</button></p>
+</section>
+<section class="slide primer" id="flow" data-name="拆开一轮看代码" hidden aria-labelledby="flow-title">
+ <div class="story-nav"></div>
+ <h2 id="flow-title">一轮里，CPU 和 NPU 各做了什么？</h2>
+ <p class="intro-line">沿着编号读同步流程。每一列是一个动作，宽度不表示耗时。点任意一步，看看下一轮能否提前做它。</p>
+ <div class="board flowdesk">
+  <div class="board-heading"><span>同步调度 · 从输入到下一轮</span><span>执行顺序 →</span></div>
+  <div class="flow-grid" id="flow-grid"></div>
+  <div id="flow-text" aria-live="polite"></div>
+ </div>
+ <div class="split-note"><div><b>可以先做</b> 选请求、算位置、为缓存预留空间、准备部分输入信息。</div><div><b>仍要等</b> 读真实编号、用它做下一次前向、按结果判断是否结束。</div></div>
+ <div class="story-foot">普通生成，每轮取一个 token。示例用汉字代表 token，实际一个 token 可能是一段文字或一个字的一部分。<a id="sync-chain">查看完整的 step() 调用链 ↗</a></div>
+</section>
+<section class="slide primer" id="reason" data-name="对应到代码" hidden aria-labelledby="reason-title">
+ <div class="story-nav"></div>
+ <h2 id="reason-title">怎么让下一轮既排得早，又算得对？</h2>
+ <p class="intro-line">把“北”当作一个 token，模型内部用数字表示它。下面看 vLLM v0.34.0 的上游实现。进阶示例用 42 代表“北”。<a target="_blank" rel="noopener" href="https://github.com/vllm-project/vllm-ascend/blob/c8832bffa5e3276067f00523c68520e3468e1a8e/vllm_ascend/worker/v2/model_runner.py#L1172-L1185">查看 NPU 如何读上次的编号 ↗</a></p>
+ <div class="why-layout">
+   <div class="why-tabs" id="why-tabs"></div>
+   <div class="why-code" id="why-code" aria-live="polite"></div>
+ </div>
+ <details class="eos-note"><summary>要是第一个结果就表示“写完了”，提前排的任务怎么办？</summary>
+  <p>可能多算一步。CPU 回收结果时会检查停止条件。如果这个请求已经结束，迟到的下一轮结果就不会交给用户。见 <a data-ref="late">已结束请求的处理</a>。</p>
+ </details>
+</section>
+
+
+
+<section class="slide primer" id="revisions" data-name="三个 PR 分别解决什么" hidden aria-labelledby="revs-title">
+ <div class="story-nav"></div>
+ <h2 id="revs-title">这三个 PR 各解决了哪一处等待？</h2>
+ <div id="revs-tabs" class="rev-tabs"></div>
+ <div id="revision" aria-live="polite"></div>
+ <div class="story-foot">这里回看上游的历史实现。设备行指当时的 GPU。第三项专讲投机解码，普通生成无需这一步。<button class="inline-hop" data-go="history">查看完整合入时间线 →</button></div>
+</section>
+<section class="slide primer" id="measured" data-name="Ascend 真机时间线" hidden aria-labelledby="exp-title">
+ <div class="story-nav"></div>
+ <h2 id="exp-title">真机上，CPU 在什么时候排下一轮？</h2>
+ <p class="intro-line" id="exp-lead"></p>
+ <div class="board lab-board">
+   <div class="board-heading"><span id="trace-title">从本轮前向开始计时</span><div class="trace-switch"><button id="full-trace" aria-pressed="true">看整轮</button><button id="zoom-trace" aria-pressed="false">放大交接处</button><button id="detail-trace" aria-pressed="false">看 50 微秒</button></div></div>
+   <div id="real-bands"></div>
+   <div class="trace-controls"><span id="trace-key"></span><label>查看样本 <select id="trace-pick" aria-label="查看哪一次相邻解码"></select></label></div>
+ </div>
+ <div id="exp-explain" class="take" aria-live="polite"></div>
+ <p class="story-foot">彩色条取自真实轨迹，只显示选中的事件。橙色表示从采样结束到下次前向开始的间隔，包含准备工作，不能当成整段空闲。 <button class="inline-hop" data-drawing="Ascend-Trace">查看实测整图</button></p>
+ <details class="eos-note" id="measure-info"><summary>展开查看各阶段耗时、实验配置和核验方法</summary><div id="metrics"></div></details>
+</section>
+<section class="slide" hidden id="overview" data-name="机制概览" aria-labelledby="hero-title">
  <div class="hero">
   <div>
    <div class="kicker">V1 ENGINE / 调度机制</div>
    <h1 id="hero-title"><span class="latin">vLLM</span><span>异步调度</span></h1>
-   <p class="intro-title">原来要等上一轮回包，<br>现在可以提前排下一轮。</p>
-   <p class="intro-text">看同一个请求连续解码三步。对齐两张图里的第 2 批：开启异步调度后，CPU 提前准备它，GPU 就能在第 1 批采样结束后接着运行。</p>
-   <div class="actions"><button class="btn primary" data-go="timeline">探索调度时间线</button><button class="btn" data-go="ledger">查看请求账本</button></div>
-   <div class="topics"><span>上游 V1 引擎</span><span>单级流水线示例</span><span>GPU Runner</span></div>
+   <p class="intro-title">上一个 token 还没传回 CPU，<br>下一轮为什么已经能排？</p>
+   <p class="intro-text">CPU 可以先安排下一个输入的位置。NPU 真正计算时，仍要用上一轮采出的编号。跟着一个编号 42，看看这两件事怎样分开。</p>
+   <div class="actions"><button class="btn primary" data-go="walk">跟着 42 读源码 →</button><button class="btn" data-go="history">看上游合入记录</button></div>
+   <div class="topics"><button class="inline-hop" data-go="after">看两轮对照 →</button><button class="inline-hop" data-go="measured">看真机图 →</button><span>v0.34.0</span><span>单级流水线</span><span>CPU / NPU</span></div>
   </div>
   <div class="panel dark compact">
    <div class="panel-head"><div><div class="panel-kicker">DECODE TRACE</div><h3>同一个请求，三个解码步</h3></div></div>
    <div class="duo-heading"><strong>原来 · 同步调度</strong><output id="hero-before-time"></output></div><div id="hero-before"></div>
    <div class="duo-heading"><strong>开启异步调度后</strong><output id="hero-after-time"></output></div><div id="hero-after"></div>
-   <div class="legend"><span><i class="swatch"></i>CPU 准备</span><span><i class="swatch gpu"></i>GPU 执行</span><span><i class="swatch idle"></i>轮间等待</span></div>
-   <div class="readout"><strong>少等 4 ms</strong><p>教学示例：每轮准备 2 ms、执行 4 ms，两段轮间等待各缩短 2 ms。</p></div>
+   <div class="legend"><span><i class="swatch"></i>CPU 调度</span><span><i class="swatch gpu"></i>NPU 执行</span><span><i class="swatch idle"></i>轮间等待</span></div>
+   <div class="readout"><strong>少等 4 ms</strong><p>理想示例中每轮调度 2 ms、执行 4 ms，图上两段斜纹各占 2 ms。</p></div>
   </div>
  </div>
 </section>
+<section class="slide" id="walk" data-name="跟着 42 读源码" hidden aria-labelledby="walk-title">
+ <div class="lesson-head"><div class="kicker">01 / 从一个请求读代码</div><h2 id="walk-title">还不知道 42，怎么排下一轮？</h2>
+ <p class="lead">只看请求 A。第一批 B₀ 读入三个文本片段的编号 [11, 22, 33]，生成 42。第二批 B₁ 用 42 生成 17。CPU 负责排批，NPU 负责计算。这里用 NPU 讲执行顺序，代码片段来自上游共享逻辑和 GPU 路径。</p></div>
+ <div id="walk-tabs" class="sequence" role="group" aria-label="选择请求事件"></div>
+ <div class="walk-grid">
+  <article class="panel dark walk-host">
+   <div class="panel-head"><div class="panel-kicker">ENGINE CORE / 请求 A</div><span id="walk-n" class="dark-label"></span></div>
+   <div class="walk-label">CPU 已知的 token</div><div class="tokenstrip" id="walk-ids"></div>
+   <div class="walk-numbers"><div>已知长度<b id="walk-k"></b></div><span>+</span><div>输出占位<b id="walk-p"></b></div><span>−</span><div>已排输入<b id="walk-c"></b></div><span>=</span><div>差值<b id="walk-d"></b></div></div>
+   <p id="walk-budget"></p>
+   <div class="walk-rows"><p><b>引擎</b><span id="walk-q"></span></p><p><b>NPU</b><span id="walk-g"></span></p></div>
+  </article>
+  <article class="panel walk-code" aria-live="polite">
+    <h3 id="walk-heading"></h3><p id="walk-explain" class="explain"></p>
+    <div id="walk-source"></div>
+    <div class="walk-nav"><button class="btn" id="walk-prev">上一步</button><button class="btn primary" id="walk-next">下一步</button></div>
+  </article>
+ </div>
+ <p class="fine">vLLM v0.34.0 · 单级流水线（PP=1），无投机、无缓存命中、预算充足，最多输出 2 个 token。示例中 NPU 先传递 42，CPU 随后回收，实际先后可以变化。</p>
+ <details class="field-note"><summary>把三个数对应到源码变量</summary>
+ <p><b>已知长度</b>取自 <a data-ref="req">num_tokens_with_spec</a>。这里没有投机草稿，所以等于 CPU 已知的 token 数。</p>
+ <p><b>输出占位</b>对应 <a data-ref="placeholder">num_output_placeholders</a>。普通生成每轮预计产出 1 个 token。同步时也要等结果，但没有提前登记占位。</p>
+ <p><b>已排输入</b>对应 <a data-ref="advance">num_computed_tokens</a>。调度完成时就增加，不能拿它判断 NPU 已经执行完了多少。</p>
+ </details>
+</section>
+<section class="slide" id="history" data-name="上游合入记录" hidden aria-labelledby="history-title">
+ <div class="lesson-head"><div class="kicker">02 / 从合入记录理解设计</div><h2 id="history-title">有了批次队列，为什么还要占位？</h2>
+ <p class="lead">先看 #13064、#19970 和 #23569。队列让引擎能晚点收结果，占位让同一请求还能往前排，设备端传递 token 让 Worker 可以少等一次回传。</p></div>
+ <div class="history-grid"><nav id="merge-list" aria-label="选择上游改动"></nav><article class="panel" id="merge-detail" aria-live="polite"></article></div>
+ <details id="more-pr"><summary>继续追踪配置、流水线并行和边界修复</summary><div id="extra-merges"></div></details>
+ <p class="fine">日期按 GitHub 合入时间（UTC）显示。旧 PR 展示当时的实现，示例源码固定在 v0.34.0。版本之后的改动单独标明。</p>
+ <div class="actions"><button class="btn primary" data-go="check">用三个问题检查理解</button><button class="btn" data-go="walk">重走请求 A</button></div>
+</section>
+<section class="slide" id="check" data-name="三个问题与上游测试" hidden aria-labelledby="check-title">
+ <div class="lesson-head"><div class="kicker">03 / 自测</div><h2 id="check-title">下一轮能做什么，还要等什么？</h2>
+ <p class="lead">先选答案，再点开对应的代码。仍然假设只有一个请求，PP=1，输入已全部排完。</p></div>
+ <div class="question-grid" id="question-grid"></div>
+ <div class="lab-test"><div><h3>用上游单测验证你的判断</h3><p class="explain">打开 <a data-ref="unit">test_stop_by_max_tokens</a>，跟踪第一个请求。测试在首次回收前调了两次 <code>schedule()</code>。把 <code>max_tokens</code> 从 2 换成 1，观察第二次调度还会不会包含第一个请求。</p></div>
+ <div><div class="fine">已安装 vLLM v0.34.0 与测试依赖时，在对应源码根目录运行</div><pre class="codebox">python -m pytest -q tests/v1/core/test_async_scheduler.py::test_stop_by_max_tokens</pre><details><summary>查看预期结果</summary><p>上限为 1 时，首批就能给出唯一输出，不再为第一个请求排一次解码。上限为 2 时，还要处理首个输出。假设输入有 3 个 token，总共要排的输入数分别是 3 和 4。见 <a data-ref="limit">调度前的上限判断</a>。</p></details></div></div>
+ <div class="actions"><button class="btn primary" data-go="timeline">继续看同步与异步时间线</button><button class="btn" data-go="speculative-decoding">进阶到投机解码</button><span id="score" role="status"></span></div>
+</section>
+
 <section class="slide" id="timeline" data-name="同步与异步时间线" hidden aria-labelledby="timeline-title">
- <div class="lesson-head"><div class="kicker">执行时间线</div><h2 id="timeline-title">同一时刻，两边的 GPU 在做什么？</h2><p class="lead">两图使用相同的请求、每轮耗时和横轴刻度。移动白色时间线，逐刻对照 CPU 准备了哪一批，以及 GPU 正在执行还是等待。</p></div>
+ <div class="lesson-head"><div class="kicker">执行时间线</div><h2 id="timeline-title">同一时刻，两边的 NPU 在做什么？</h2><p class="lead">先停在 7 ms。默认耗时下，同步侧的 NPU 还在等第二批，异步侧已开始执行。图中的 CPU 时间只表示可提前的调度和提交工作，Worker 的输入准备、结果回传与回收另算。</p></div>
  <div class="grid-even">
   <div class="panel dark"><div class="panel-head"><h3>原来 · 同步调度</h3><output class="total-time" id="lab-before-time"></output></div><div id="lab-before"></div><p class="caption" id="lab-before-note"></p></div>
   <div class="panel dark"><div class="panel-head"><h3>开启异步调度后</h3><output class="total-time" id="lab-after-time"></output></div><div id="lab-after"></div><p class="caption" id="lab-after-note"></p></div>
  </div>
  <div class="panel lab-controls">
-  <div><label class="slider-label" for="cpu">每轮 CPU 准备 <output id="cpu-value" for="cpu"></output></label><input type="range" id="cpu" min="1" max="8" value="2"></div>
-  <div><label class="slider-label" for="gpu">每轮 GPU 执行 <output id="gpu-value" for="gpu"></output></label><input type="range" id="gpu" min="1" max="8" value="4"></div>
+  <div><label class="slider-label" for="cpu">每轮 CPU 调度 <output id="cpu-value" for="cpu"></output></label><input type="range" id="cpu" min="1" max="8" value="2"></div>
+  <div><label class="slider-label" for="gpu">每轮 NPU 执行 <output id="gpu-value" for="gpu"></output></label><input type="range" id="gpu" min="1" max="8" value="4"></div>
   <div><label class="slider-label" for="instant">观察时刻 <output id="instant-value" for="instant"></output></label><input type="range" id="instant" min="0" max="24" value="7" step="0.5"></div>
-  <div class="fine"><strong id="lab-formula"></strong>　斜纹表示 GPU 两轮之间等待新批次。理想模型忽略回传与回收开销，首轮准备和末轮执行均计入总耗时。</div>
+  <div class="fine"><strong id="lab-formula"></strong>　斜纹表示 NPU 两轮之间等待新批次。理想模型忽略回传与回收开销，首轮准备和末轮执行均计入总耗时。</div>
  </div>
 </section>
 <section class="slide" id="engine" data-name="EngineCore 与批次队列" hidden aria-labelledby="engine-title">
  <div class="lesson-head"><div class="kicker">引擎主循环</div><h2 id="engine-title">提交可以提前，回收按批次顺序</h2><p class="lead">跟一遍 <code>step_with_batch_queue()</code>。下面取 PP=1、普通生成、无投机的两批请求，队列最多容纳两个在途批次。</p></div>
- <div class="flow-compare"><div><b>原来 · step()</b><p>排 B₀ → 提交 B₀ → 等待并回收 B₀ → 排 B₁。CPU 在这一轮更新请求后才进入下一轮。</p></div><div><b>开启后 · step_with_batch_queue()</b><p>排并提交 B₀ → 排并提交 B₁ → 回收 B₀。CPU 在 GPU 运行 B₀ 时已能提交 B₁。</p></div></div>
- <div class="grid2"><div class="panel dark"><div class="panel-head"><div><div class="panel-kicker">ENGINE CORE / FIFO</div><h3>批次队列快照</h3></div><span class="dark-label" id="queue-count"></span></div><div class="queue" id="queue-view"></div><p class="queue-foot">图中左边是最早提交、最先回收的批次。每项关联自己的调度输出和执行句柄。</p></div>
+ <div class="flow-compare"><div><b>原来 · step()</b><p>排 B₀ → 提交 B₀ → 等待并回收 B₀ → 排 B₁。CPU 在这一轮更新请求后才进入下一轮。</p></div><div><b>开启后 · step_with_batch_queue()</b><p>排并提交 B₀ → 排并提交 B₁ → 回收 B₀。CPU 在 NPU 运行 B₀ 时已能提交 B₁。</p></div></div>
+ <div class="grid2"><div class="panel dark"><div class="panel-head"><div><div class="panel-kicker">ENGINE CORE / FIFO</div><h3>批次队列快照</h3></div><span class="dark-label" id="queue-count"></span></div><div class="queue" id="queue-view"></div><p class="queue-foot">图中按源码排列。新批次从左端入队，最早的批次从右端取出。快照只展示有实际计算的批次。</p></div>
  <div class="panel"><div class="sequence" id="engine-steps" role="group" aria-label="选择队列事件"></div><div class="stage" id="engine-desc" aria-live="polite"></div></div></div>
  <p class="cite">源码定位 · <a data-ref="sync">单批执行循环</a> · <a data-ref="queue">批次提交与回收</a> · <a data-ref="depth">队列容量</a></p>
 </section>
 <section class="slide" id="ledger" data-name="调度器的请求账本" hidden aria-labelledby="ledger-title">
- <div class="lesson-head"><div class="kicker">AsyncScheduler</div><h2 id="ledger-title">先登记一个位置，再填入 token ID</h2><p class="lead">假设 prompt 有 3 个 token，每轮采样 1 个。切换事件，观察调度器看到的序列长度、已安排计算的长度，以及等待回收的输出数。</p></div>
- <div class="flow-compare"><div><b>原来 · 等 42 回来再排</b><p>prefill 回收首个样本 42，CPU 侧已知长度从 3 增至 4。下一轮据此安排 1 个 decode 位置。</p></div><div><b>开启后 · 先排 42 将占的位置</b><p>CPU 只知道会有 1 个输出，便能安排下一轮的位置。GPU 执行时仍会读取前一轮采出的真实 ID 42。</p></div></div>
+ <div class="lesson-head"><div class="kicker">AsyncScheduler</div><h2 id="ledger-title">为什么 3 + 1 − 3 能排一个输入？</h2><p class="lead">换一个短例子。假设输入有 3 个 token，每轮采样 1 个。切换事件，观察调度器看到的序列长度、已安排计算的长度，以及等待回收的输出数。</p></div>
+ <div class="flow-compare"><div><b>原来 · 等 42 回来再排</b><p>prefill 回收首个样本 42，CPU 侧已知长度从 3 增至 4。下一轮据此安排 1 个 decode 位置。</p></div><div><b>开启后 · 先排 42 将占的位置</b><p>CPU 只知道会有 1 个输出，便能安排下一轮的位置。NPU 执行时仍会读取前一轮采出的真实 ID 42。</p></div></div>
  <div class="grid2"><div class="panel dark"><div class="panel-head"><div><div class="panel-kicker">REQUEST A / HOST</div><h3>CPU 侧请求状态</h3></div><span class="dark-label">普通自回归解码</span></div>
   <div class="ledger"><div class="counter"><b id="known"></b><span>已知长度 K</span></div><div class="counter"><b id="computed"></b><span>已安排长度 C</span></div><div class="counter"><b id="pending"></b><span>待回收 P</span></div></div><div class="dark-label">CPU 已知的 token ID</div><div class="tokenstrip" id="ids"></div>
   <p class="queue-foot">K = num_tokens<br>C = num_computed_tokens<br>P = num_output_placeholders</p></div>
- <div class="panel"><div class="sequence" id="ledger-steps" role="group" aria-label="选择请求状态"></div><div class="stage" id="ledger-desc" aria-live="polite"></div><div class="formula" id="ledger-formula"></div><p class="fine">本例无 draft token，且长度、KV 空间与 token 预算充足。C 在调度完成时就可前移，GPU 此时可能还在执行。</p></div></div>
+ <div class="panel"><div class="sequence" id="ledger-steps" role="group" aria-label="选择请求状态"></div><div class="stage" id="ledger-desc" aria-live="polite"></div><div class="formula" id="ledger-formula"></div><p class="fine">此页单独观察长度，假设输出上限足够大，无草稿 token，KV 空间与预算充足。C 在调度完成时就可前移，NPU 此时可能还在执行。</p></div></div>
  <p class="cite">源码定位 · <a data-ref="budget">下一步的 token 数</a> · <a data-ref="placeholder">登记占位</a> · <a data-ref="settle">回收真实输出</a></p>
 </section>
-<section class="slide" id="handoff" data-name="GPU 上的 token 接力" hidden aria-labelledby="handoff-title">
- <div class="lesson-head"><div class="kicker">GPU MODEL RUNNER</div><h2 id="handoff-title">批内换行，token 怎样跟对请求？</h2><p class="lead">上一批中 A 在第 0 行、B 在第 1 行。假设它们分别采到 17 和 42，下一批顺序可以改变。切换批次排列，跟踪 B 的输入。</p></div>
+<section class="slide" id="handoff" data-name="NPU 怎样传递真实编号" hidden aria-labelledby="handoff-title">
+ <div class="lesson-head"><div class="kicker">NPU / 请求与编号</div><h2 id="handoff-title">批内换行，token 怎样跟对请求？</h2><p class="lead">沿用请求 A 的第一个输出 42。再加一个采到 17 的请求 B。切换批次排列，看 A 换到另一行后怎样读回自己的 42。</p></div>
  <div class="grid2"><div class="panel dark"><div class="panel-head"><div><div class="panel-kicker">DEVICE / INPUT IDS</div><h3>下一批的输入映射</h3></div><div class="switch" role="group" aria-label="下一批请求排列"><button data-order="same" aria-pressed="false">原顺序</button><button data-order="swap" aria-pressed="true">交换 A / B</button></div></div><div id="map-view" class="mapping"></div><div class="queue-foot" id="map-note" aria-live="polite"></div></div>
  <div class="panel"><h3>按请求找到设备状态槽</h3><ol class="facts"><li>本轮采样结束，把最后一个有效 ID 写入该请求的 <code>last_sampled_tokens</code> 槽。</li><li>准备下一批时，按当前请求 ID 建立行到槽的映射。此例 A 持有槽 3，B 持有槽 7。</li><li>decode 输入准备内核用映射读回 token，填入 <code>input_ids</code>。前一轮采样到本轮前向的数据依赖仍然成立。</li></ol></div></div>
- <p class="cite">GPU Runner 源码 · <a data-ref="map">请求行映射</a> · <a data-ref="save">采样后写槽</a> · <a data-ref="load">下一轮读取</a></p>
+ <p class="cite"><b>本次 Ascend NPU </b> · <a target="_blank" rel="noopener" href="https://github.com/vllm-project/vllm-ascend/blob/c8832bffa5e3276067f00523c68520e3468e1a8e/vllm_ascend/worker/v2/model_runner.py#L1544-L1572">采样后更新状态</a> · <a target="_blank" rel="noopener" href="https://github.com/vllm-project/vllm-ascend/blob/c8832bffa5e3276067f00523c68520e3468e1a8e/vllm_ascend/worker/v2/model_runner.py#L1172-L1185">按请求索引读编号</a> · <button data-go="measured" class="inline-hop">看实测交接 →</button></p><p class="cite">上游 GPU Runner 源码 · <a data-ref="map">请求行映射</a> · <a data-ref="save">采样后写槽</a> · <a data-ref="load">下一轮读取</a> · <a data-ref="outputThread">多进程输出线程</a> · <a data-ref="waitCopy">主机仍要等回传</a></p>
 </section>
 <section class="slide" id="boundaries" data-name="正确性边界" hidden aria-labelledby="bounds-title">
  <div class="lesson-head"><div class="kicker">在途结果</div><h2 id="bounds-title">哪些地方仍然必须等？</h2><p class="lead">在途批次让“已经提交”和“请求状态已经更新”发生在不同时间。选择场景，查看引擎怎样处理这段时间差。</p></div>
@@ -173,9 +582,9 @@ dialog{position:fixed;border:1px solid var(--line);border-radius:13px;background
  <div class="grid-even boundary"><div class="panel"><div class="eyebrow">事件顺序</div><h3 id="case-title"></h3><ol id="case-events" class="facts"></ol></div><div class="panel"><div class="eyebrow">引擎处理</div><h3 id="case-handler"></h3><p id="case-text" class="explain"></p><p class="cite" id="case-ref"></p><button class="btn" id="case-spec-link" data-go="speculative-decoding" hidden>查看投机解码双时间线</button></div></div>
 </section>
 <section class="slide" id="speculative-decoding" data-name="投机解码：草稿、验证与重排" hidden aria-labelledby="spec-title">
- <div class="lesson-head"><div class="kicker">投机解码 / SPECULATIVE DECODING</div><h2 id="spec-title">三个草稿只接受一个，下一轮怎么排？</h2><p class="lead">两边都启用投机解码。本轮记作 R0，下一轮记作 R1。关闭异步调度时，CPU 收到 R0 的结果和新草稿后再排 R1；开启后，CPU 可在 GPU 验证 R0 时先给 R1 排位置。</p></div>
+ <div class="lesson-head"><div class="kicker">投机解码 / SPECULATIVE DECODING</div><h2 id="spec-title">接受几个草稿，会怎样改变下一轮？</h2><p class="lead">两边都启用投机解码。本轮记作 R0，下一轮记作 R1。关闭异步调度时，CPU 收到 R0 的结果和新草稿后再排 R1；开启后，CPU 可在 NPU 验证 R0 时先给 R1 排位置。</p></div>
  <figure class="panel dark spec-chart" aria-labelledby="spec-trace-title">
-  <figcaption><strong id="spec-trace-title">同一请求的两轮验证</strong><span>单 GPU · 相对时间示意，非实测耗时</span></figcaption>
+  <figcaption><strong id="spec-trace-title">同一请求的两轮验证</strong><span>单 NPU · 机制示意，本次实测未启用投机解码</span></figcaption>
   <div class="spec-trace-group"><h3>关闭异步调度</h3><div id="spec-sync"></div></div>
   <div class="spec-trace-group"><h3>开启异步调度</h3><div id="spec-async"></div></div>
   <div class="spec-axis" aria-hidden="true"><span>刻度</span><div class="spec-ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span></div></div>
@@ -192,23 +601,28 @@ dialog{position:fixed;border:1px solid var(--line);border-radius:13px;background
   </div>
   <p class="spec-account" id="spec-ledger" aria-live="polite"></p>
  </div>
- <p class="fine">示例采用贪心采样、每轮固定 3 个草稿，假设无 EOS 且预算充足。时间线从上一轮末尾生成 R0 草稿开始；切换接受数可查看不同验证结果，两条路径共用同一结果。</p>
- <p class="cite">v0.34.0 源码 · <a data-ref="specPropose">生成下一组草稿</a> · <a data-ref="specGreedy">贪心接受条件</a> · <a data-ref="specHost">同步获取草稿</a> · <a data-ref="placeholder">异步预留位置</a> · <a data-ref="specOffset">GPU 更新位置</a> · <a data-ref="specFill">GPU 填入真实 ID</a> · <a data-ref="reject">回退未接受数</a> · <a data-ref="settle">结清返回量</a></p>
+ <p class="fine">独立例子中把 42 放在位置 100，从 0 开始编号。采用贪心采样，每轮固定 3 个草稿，无 EOS 且预算充足。时间线从上一轮末尾生成 R0 草稿开始；切换接受数可查看不同验证结果，两条路径共用同一结果。</p>
+ <p class="cite">v0.34.0 源码 · <a data-ref="specPropose">生成下一组草稿</a> · <a data-ref="specGreedy">贪心接受条件</a> · <a data-ref="specHost">同步获取草稿</a> · <a data-ref="placeholder">异步预留位置</a> · <a data-ref="specOffset">NPU 更新位置</a> · <a data-ref="specFill">NPU 填入真实 ID</a> · <a data-ref="reject">回退未接受数</a> · <a data-ref="settle">结清返回量</a></p>
 </section>
 <section class="slide" id="measure" data-name="启用与性能观测" hidden aria-labelledby="measure-title">
- <div class="lesson-head"><div class="kicker">配置与验证</div><h2 id="measure-title">怎样确认异步调度真的有收益？</h2><p class="lead">先确认当前配置实际启用了异步调度，再对同一批请求做同步与异步对照。低延迟 decode 更容易在时间线上看见主机准备造成的间隙。</p></div>
+ <div class="lesson-head"><div class="kicker">配置与验证</div><h2 id="measure-title">怎样确认异步调度真的有收益？</h2><p class="lead">先确认当前配置实际启用了异步调度，再对同一批请求做同步与异步对照。低延迟 decode 更容易在时间线上看见主机调度造成的间隙。</p></div>
  <div class="grid-even"><div class="panel"><h3>固定版本与启动条件</h3><pre class="codebox">vllm serve MODEL --no-async-scheduling
 vllm serve MODEL --async-scheduling</pre><p class="explain">将 <code>MODEL</code> 替换为同一模型路径，分两次运行。v0.34.0 未传开关时按配置自动选择。Pooling 默认关闭；执行器不支持或 ROCm 同时使用 DBO 与 DeepEP 高吞吐后端时，显式开启会报错。平台还可调整最终值，例如 CPU 平台会关闭该特性。</p><p class="cite"><a data-ref="config">配置分支</a> · <a data-ref="platform">CPU 平台处理</a></p></div>
- <div class="panel"><h3>让指标和时间线互相印证</h3><ol class="facts"><li><b>固定负载。</b>保持模型、设备、并发、输入输出长度分布和采样参数相同，使用相同预热流程。</li><li><b>看 decode。</b>比较输出吞吐（token/s）、TPOT 或逐 token 间隔的 P50/P95；单列 TTFT，观察首 token 延迟的变化。</li><li><b>对齐 trace。</b>在同一时间轴标记 CPU 的 schedule 和 GPU 的 forward / sample。查下一轮准备是否与上一轮设备执行重叠，再检查设备空隙是否缩短。</li></ol><p class="fine">若 GPU 始终繁忙，或 grammar 等依赖阻止提前采样，端到端收益可能很小。上面的教学时间线不能替代实测。</p></div></div>
+ <div class="panel"><h3>让指标和时间线互相印证</h3><ol class="facts"><li><b>固定负载。</b>保持模型、设备、并发、输入输出长度分布和采样参数相同，使用相同预热流程。</li><li><b>看 decode。</b>比较输出吞吐（token/s）、TPOT 或逐 token 间隔的 P50/P95；单列 TTFT，观察首 token 延迟的变化。</li><li><b>对齐 trace。</b>在同一时间轴标记 CPU 的 schedule 和 NPU 的 forward / sample。查下一轮准备是否与上一轮设备执行重叠，再检查设备空隙是否缩短。</li></ol><p class="fine">若 NPU 始终繁忙，或 grammar 等依赖阻止提前采样，端到端收益可能很小。<button class="inline-hop" data-go="measured">查看本次 Ascend 单卡对照与原始时刻 →</button></p></div></div>
 </section>
 <section class="slide" id="sources" data-name="源码阅读索引" hidden aria-labelledby="sources-title">
  <div class="lesson-head"><div class="kicker">SOURCE INDEX</div><h2 id="sources-title">沿一次 decode 读源码</h2><p class="lead">下面的入口全部固定到上游 vLLM v0.34.0（<code>62d4bc3</code>）。先从引擎主循环跟到请求账本，再从设备状态槽读回下一批的输入。</p></div>
  <div class="panel"><div class="references" id="ref-list"></div></div>
  <div class="actions"><button class="btn" data-go="timeline">重看时间线</button><button class="btn" data-go="ledger">重看请求账本</button></div>
 </section>
-</main></div>
+</main>
+<div id="story-controls">
+ <button id="story-prev" class="btn" disabled>← 上一步</button>
+ <button id="story-next" class="btn primary">生成第一个字 →</button>
+</div></div>
 <footer><div class="wrap foot"><div class="progress-info"><div class="number"><b id="page-num">01</b> <span>/ <span id="page-total"></span></span></div><div class="progress-track" id="progress" aria-hidden="true"></div><span class="foot-name" id="foot-name">机制概览</span></div><div class="nav-controls"><button class="btn" id="prev" aria-label="上一页">上一页</button><button class="btn primary" id="next" aria-label="下一页">下一页</button></div></div></footer>
-<dialog id="menu" aria-labelledby="menu-title"><div class="dialog-head"><h2 id="menu-title">讲解目录</h2><button class="btn" id="close-menu">关闭</button></div><nav class="menu-list" id="chapters" aria-label="讲解章节"></nav><div class="fine">可用键盘左右方向键翻页。</div></dialog>
+<dialog id="diagram-view" aria-labelledby="diagram-caption"><div class="dialog-head"><b id="diagram-caption"></b><a id="download-chart">保存 SVG 矢量图 ↓</a><button class="btn" id="close-chart">关闭</button></div><img alt="" id="chart-image"></dialog>
+<dialog id="menu" aria-labelledby="menu-title"><div class="dialog-head"><h2 id="menu-title">讲解目录</h2><button class="btn" id="close-menu">关闭</button></div><nav class="menu-list" id="chapters" aria-label="讲解章节"></nav><div class="offline-link" hidden><a href="./index.html" download="vLLM-CPU-NPU.html">下载单文件离线版 ↓</a></div><div class="fine">前九节从零讲起。后面可以调时间、看队列和源码。示意图用 CPU 与 NPU，上游 GPU 的源码和历史改动保留原名。</div></dialog>
 <noscript><p>请启用 JavaScript 以使用翻页、时间线和请求账本。</p></noscript>
 <script>
 'use strict';
@@ -219,6 +633,14 @@ const core = 'vllm/v1/engine/core.py';
 const inputBatch = 'vllm/v1/worker/gpu/input_batch.py';
 const config = 'vllm/config/vllm.py';
 const refs = {
+ unit:['tests/v1/core/test_async_scheduler.py',34,65,'测试 · 连续调度与输出上限'],
+ limit:[sched,816,830,'调度前检查长度上限'],
+ advance:[sched,1899,1919,'基类 · 推进已安排的输入数'],
+ req:['vllm/v1/request.py',332,338,'请求 · num_tokens_with_spec'],
+ choose:['vllm/config/scheduler.py',266,274,'选择 AsyncScheduler'],
+ outputThread:['vllm/v1/executor/multiproc_executor.py',1160,1187,'多进程 Worker · 输出线程'],
+ waitCopy:['vllm/v1/worker/gpu/async_utils.py',176,186,'等待拷贝完成'],
+ enter:[core,254,257,'选择 step 或 step_with_batch_queue'],
  sync:[core,719,739,'同步路径 · step'],
  queue:[core,758,845,'引擎循环 · step_with_batch_queue'],
  depth:[config,559,566,'配置 · 在途批次上限'],
@@ -236,7 +658,7 @@ const refs = {
  specGreedy:['vllm/v1/worker/gpu/spec_decode/rejection_sampler_utils.py',613,635,'投机解码 · 贪心验证'],
  specHost:[core,749,756,'同步路径 · 回收草稿 ID'],
  specFill:[inputBatch,454,472,'投机解码 · 下一轮实际输入'],
- specOffset:[inputBatch,622,633,'GPU 侧按有效长度推进'],
+ specOffset:[inputBatch,622,633,'上游设备端按有效长度推进'],
  config:[config,1589,1637,'启用条件 · 自动选择与显式开关'],
  platform:['vllm/platforms/cpu.py',345,347,'平台覆盖 · CPU'],
  tests:['tests/v1/e2e/general/test_async_scheduling.py',45,195,'端到端测试 · 结构化输出与投机解码']
@@ -248,7 +670,7 @@ function linkRef(link, key) {
  link.rel = 'noopener';
 }
 document.querySelectorAll('[data-ref]').forEach(a => linkRef(a, a.dataset.ref));
-for (const [i,key] of ['queue','depth','placeholder','settle','map','load','config','tests'].entries()) {
+for (const [i,key] of ['choose','depth','enter','sync','queue','advance','placeholder','req','budget','map','save','load','outputThread','waitCopy','settle','reject','config','unit','tests','limit'].entries()) {
  const a = document.createElement('a');
  const [path,start,,title] = refs[key];
  const filename = path.split('/').pop();
@@ -261,7 +683,10 @@ byId('page-total').textContent = String(slides.length).padStart(2,'0');
 const menu = byId('menu');
 let pageIndex = 0;
 function go(id) {
- if (location.hash !== '#'+id) history.pushState(null,'','#'+id);
+ if (location.hash !== '#'+id) {
+  if (location.protocol === 'file:') location.hash = id;
+  else history.pushState(null,'','#'+id);
+ }
  focusPage();
 }
 function showPage() {
@@ -278,6 +703,7 @@ function showPage() {
   else el.removeAttribute('aria-current');
  });
  document.title = slides[pageIndex].dataset.name+' · vLLM 异步调度';
+ if (window.showIntroStory) window.showIntroStory();
  window.scrollTo(0,0);
 }
 slides.forEach((s,i) => {
@@ -287,11 +713,12 @@ slides.forEach((s,i) => {
  button.addEventListener('click',() => { menu.close(); go(s.id); });
  byId('chapters').append(button);
 });
-byId('home').onclick = () => go('overview');
+byId('home').onclick = () => byId('restart-class').click();
 byId('open-menu').onclick = () => { menu.showModal(); byId('chapters').children[pageIndex].focus(); };
 byId('close-menu').onclick = () => menu.close();
 menu.addEventListener('click', e => { if(e.target===menu) { const r=menu.getBoundingClientRect(); if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) menu.close(); } });
 function turn(delta) {
+ if (document.body.classList.contains('reading')) { episode(delta);return; }
  const next = slides[pageIndex+delta];
  if (next) go(next.id);
 }
@@ -299,7 +726,7 @@ byId('prev').onclick = () => turn(-1);
 byId('next').onclick = () => turn(1);
 document.querySelectorAll('[data-go]').forEach(b => b.onclick=()=>go(b.dataset.go));
 document.addEventListener('keydown',e => {
- if (menu.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.matches('input,select,textarea') || e.target.isContentEditable) return;
+ if (menu.open || byId("diagram-view").open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.matches('input,select,textarea') || e.target.isContentEditable) return;
  if (e.key==='ArrowRight' || e.key==='ArrowLeft') { e.preventDefault(); turn(e.key==='ArrowRight'?1:-1); }
 });
 function focusPage() {
@@ -331,11 +758,11 @@ function trace(container,batches,cpu,gpu,async,at=null) {
  const chart=document.createElement('div');
  chart.className='trace';
  chart.setAttribute('role','img');
- chart.setAttribute('aria-label',(async?'异步':'同步')+'时间线，'+batches.map((b,i)=>'第'+(i+1)+'轮 CPU '+b.cpuStart+' 至 '+(b.cpuStart+cpu)+' 毫秒，GPU '+b.gpuStart+' 至 '+b.gpuEnd+' 毫秒').join('；'));
+ chart.setAttribute('aria-label',(async?'异步':'同步')+'时间线，'+batches.map((b,i)=>'第'+(i+1)+'轮 CPU '+b.cpuStart+' 至 '+(b.cpuStart+cpu)+' 毫秒，NPU '+b.gpuStart+' 至 '+b.gpuEnd+' 毫秒').join('；'));
  for (const [type,duration] of [['cpu',cpu],['gpu',gpu]]) {
   const lane=document.createElement('div');
   lane.className='lane';
-  lane.innerHTML='<span class="lane-name">'+type.toUpperCase()+'</span><div class="track"></div>';
+  lane.innerHTML='<span class="lane-name">'+(type==='cpu'?'CPU':'NPU')+'</span><div class="track"></div>';
   const track=lane.lastElementChild;
   batches.forEach((b,i)=>{
    const start=type==='cpu'?b.cpuStart:b.gpuStart;
@@ -345,7 +772,7 @@ function trace(container,batches,cpu,gpu,async,at=null) {
     gap.className='idle-gap';
     gap.style.left=(100*previousEnd/horizon)+'%';
     gap.style.width=(100*(b.gpuStart-previousEnd)/horizon)+'%';
-    gap.title='GPU 等待下一批，'+previousEnd+'–'+b.gpuStart+' ms';
+    gap.title='NPU 等待下一批，'+previousEnd+'–'+b.gpuStart+' ms';
     track.append(gap);
    }
    const bar=document.createElement('span');
@@ -353,7 +780,7 @@ function trace(container,batches,cpu,gpu,async,at=null) {
    bar.style.left=(100*start/horizon)+'%';
    bar.style.width=(100*duration/horizon)+'%';
    bar.textContent=String(i+1);
-   bar.title='第 '+(i+1)+' 轮 '+type.toUpperCase()+'，'+start+'–'+(start+duration)+' ms';
+   bar.title='第 '+(i+1)+' 轮 '+(type==='cpu'?'CPU':'NPU')+'，'+start+'–'+(start+duration)+' ms';
    track.append(bar);
   });
   if(at!==null){
@@ -391,7 +818,7 @@ function describeInstant(batches,elapsed,cpu,at){
  const preparing=batches.findIndex(b=>b.cpuStart<=at && at<b.cpuStart+cpu);
  const running=batches.findIndex(b=>b.gpuStart<=at && at<b.gpuEnd);
  const host=preparing>=0?'CPU 准备第 '+(preparing+1)+' 批':'CPU 此刻没有准备新批次';
- const device=running>=0?'GPU 执行第 '+(running+1)+' 批':'GPU 等待第 '+(batches.findIndex(b=>at<b.gpuStart)+1)+' 批准备完成';
+ const device=running>=0?'NPU 执行第 '+(running+1)+' 批':'NPU 等待第 '+(batches.findIndex(b=>at<b.gpuStart)+1)+' 批准备完成';
  return time+host+'；'+device+'。';
 }
 function renderLab(){
@@ -405,7 +832,7 @@ function renderLab(){
   byId(id+'-time').textContent=model.elapsed+' ms';
   byId(id+'-note').textContent=describeInstant(model.batches,model.elapsed,c,at);
  }
- byId('lab-formula').textContent='同样四轮：同步 '+before.elapsed+' ms，异步 '+after.elapsed+' ms，重叠节省 '+(before.elapsed-after.elapsed)+' ms。';
+ byId('lab-formula').textContent='同样四轮，同步 '+before.elapsed+' ms，异步 '+after.elapsed+' ms，重叠节省 '+(before.elapsed-after.elapsed)+' ms。';
 }
 renderLab();
 ['cpu','gpu','instant'].forEach(id=>byId(id).addEventListener('input',renderLab));
@@ -423,14 +850,14 @@ function choices(id,labels,render){
  select(0);
 }
 const queueStates=[
- {label:'提交 B₀',slots:['B₀'],title:'第一批入队，CPU 可以返回',text:'schedule() 给出批次计划；execute_model() 非阻塞提交前向，普通生成随后提交采样。队列保存 Future 和本批的 SchedulerOutput，尚有容量时可先返回。'},
- {label:'提交 B₁',slots:['B₀','B₁'],title:'第二批已经提交，队列满了',text:'引擎再次进入主循环，先排 B₁ 并提交。此快照位于第二批入队后、引擎取队尾前。Future 表示稍后可读取的结果。'},
- {label:'回收 B₀',slots:['B₁'],title:'先等最早的 B₀',text:'从队列右端 pop 最老的 Future，等结果就绪，处理执行期间到达的 abort，再用 B₀ 自己的 SchedulerOutput 调用 update_from_output()。'},
- {label:'排空队列',slots:[],title:'最后一批也要回收',text:'假设接下来没有新批次，按相同顺序回收 B₁。若有可运行请求，空出的容量可用于后续批次。'}
+ {label:'提交 B₀',slots:[null,'B₀'],title:'第一批入队，CPU 可以返回',text:'schedule() 给出批次计划；execute_model() 非阻塞提交前向，普通生成随后提交采样。队列保存采样和执行的 Future 及本批的 SchedulerOutput。还有空位时可以先返回。'},
+ {label:'提交 B₁',slots:['B₁','B₀'],title:'第二批已经提交，队列满了',text:'引擎再次进入主循环，先排 B₁ 并提交。此快照位于第二批入队后、引擎取队尾前。Future 表示稍后可读取的结果。'},
+ {label:'回收 B₀',slots:[null,'B₁'],title:'先等最早的 B₀',text:'从队列右端 pop 最老的 Future，等结果就绪，处理执行期间到达的 abort，再用 B₀ 自己的 SchedulerOutput 调用 update_from_output()。'},
+ {label:'排空队列',slots:[],title:'最后一批也要回收',text:'假设后续没有新的计算任务，按相同顺序回收 B₁。若有可运行请求，空出的容量可用于后续批次。'}
 ];
 choices('engine-steps',queueStates.map(s=>s.label),i=>{
  const s=queueStates[i];
- byId('queue-count').textContent=s.slots.length+' / 2 在途';
+ byId('queue-count').textContent=s.slots.filter(Boolean).length+' / 2 在途';
  byId('queue-view').innerHTML=[0,1].map(k=>s.slots[k]?'<div class="slot filled"><b>'+s.slots[k]+'</b>Future</div>':'<div class="slot">可用位置</div>').join('');
  byId('engine-desc').innerHTML='<h3>'+s.title+'</h3><p class="explain">'+s.text+'</p>';
 });
@@ -438,23 +865,23 @@ const ledgerStates=[
  {label:'排 prefill',ids:[11,22,33],c:3,p:1,title:'最后一段 prefill 已经排好',text:'已安排计算 3 个 prompt token，本批会产生首个输出。调度器为它登记 1 个占位。分块 prefill 的中间段只处理 prompt，跳过这个占位步骤。'},
  {label:'排 decode',ids:[11,22,33],c:4,p:2,title:'CPU 还没有 42，也能排下一轮',text:'上一步的 K + P − C 等于 1。因此引擎可以安排一个 decode 位置，再登记本轮将产生的输出。现在两批都在途，队列容量会限制继续提交。'},
  {label:'收 prefill',ids:[11,22,33,42],c:4,p:1,title:'首个样本 42 回到 CPU',text:'42 进入 CPU 侧请求序列，占位从 2 减到 1。K 增 1、P 减 1，二者的和不变；已排的 decode 仍然有效。'},
- {label:'收 decode',ids:[11,22,33,42,17],c:4,p:0,title:'第二个样本 17 回到 CPU',text:'假设中间没有继续提交，decode 的结果也已回收。此时序列有 5 个已知 token，前 4 个已安排计算，17 可作为下一轮的输入。'}
+ {label:'收 decode',ids:[11,22,33,42,17],c:4,p:0,title:'第二个样本 17 回到 CPU',text:'为便于观察，此处暂不再提交，只回收 decode。此时序列有 5 个已知 token，前 4 个已安排计算，17 可作为下一轮的输入。'}
 ];
 choices('ledger-steps',ledgerStates.map(s=>s.label),i=>{
  const s=ledgerStates[i], k=s.ids.length;
  byId('known').textContent=k; byId('computed').textContent=s.c; byId('pending').textContent=s.p;
  byId('ids').innerHTML=s.ids.map((id,j)=>'<span class="token'+(j>=3?' new':'')+'">'+id+'</span>').join('');
  byId('ledger-desc').innerHTML='<h3>'+s.title+'</h3><p class="explain">'+s.text+'</p>';
- byId('ledger-formula').textContent='待算量 K + P − C = '+k+' + '+s.p+' − '+s.c+' = '+(k+s.p-s.c);
+ byId('ledger-formula').textContent='预算和上限检查前　K + P − C = '+k+' + '+s.p+' − '+s.c+' = '+(k+s.p-s.c);
 });
 modeControls('data-order',order=>{
  const swapped=order==='swap';
- const rows=swapped?[['B',7,42],['A',3,17]]:[['A',3,17],['B',7,42]];
+ const rows=swapped?[['B',7,17],['A',3,42]]:[['A',3,42],['B',7,17]];
  byId('map-view').innerHTML='<strong>当前行 / 请求</strong><strong>状态槽</strong><strong>输入 token</strong>'+rows.map(([id,slot,token],row)=>{
-  const klass=id==='B'?' class="focus"':'';
+  const klass=id==='A'?' class="focus"':'';
   return '<span'+klass+'>'+row+' / '+id+'</span><span'+klass+'>slot '+slot+'</span><span'+klass+'>'+token+'</span>';
  }).join('');
- byId('map-note').textContent='请求 B '+(swapped?'换到第 0 行':'仍在第 1 行')+'，通过自己的槽 7 读出 42。';
+ byId('map-note').textContent='请求 A '+(swapped?'换到第 1 行':'仍在第 0 行')+'，通过自己的槽 3 读出 42。';
 });
 // Stage boundaries use illustrative time units shared by the two modes.
 const specPhases={
@@ -471,17 +898,17 @@ const specTraces={
  sync:{
   name:'关闭',
   CPU:[[2,4,'plan0'],[9,11,'collectPlan1']],
-  GPU:[[0,2,'draft0'],[4,7,'verify0'],[7,9,'draft1'],[11,14,'verify1']]
+  NPU:[[0,2,'draft0'],[4,7,'verify0'],[7,9,'draft1'],[11,14,'verify1']]
  },
  async:{
   name:'开启',
   CPU:[[0,2,'plan0'],[2,4,'plan1'],[7,9,'collect0']],
-  GPU:[[0,2,'draft0'],[2,5,'verify0'],[5,7,'draft1'],[7,10,'verify1']]
+  NPU:[[0,2,'draft0'],[2,5,'verify0'],[5,7,'draft1'],[7,10,'verify1']]
  }
 };
 function buildSpecTrace(id,traceData){
  const container=byId('spec-'+id);
- for(const unit of ['CPU','GPU']){
+ for(const unit of ['CPU','NPU']){
   const lane=document.createElement('div');
   lane.className='spec-lane';
   const name=document.createElement('span'); name.textContent=unit;
@@ -506,11 +933,11 @@ function renderSpecTime(){
  byId('spec-time').value=String(at);
  for(const [id,t] of Object.entries(specTraces)){
   const cpu=t.CPU.find(([start,end])=>start<=at && at<end);
-  const gpu=t.GPU.find(([start,end])=>start<=at && at<end);
-  const done=at>=t.GPU[t.GPU.length-1][1];
+  const gpu=t.NPU.find(([start,end])=>start<=at && at<end);
+  const done=at>=t.NPU[t.NPU.length-1][1];
   const hostAction=cpu?specPhases[cpu[2]].label:'等待在途结果';
   const deviceAction=gpu?specPhases[gpu[2]].label:'等待 CPU 排批';
-  byId('spec-'+id+'-now').textContent=t.name+' · '+(done?'两轮验证已结束。':'CPU '+hostAction+'，GPU '+deviceAction+'。');
+  byId('spec-'+id+'-now').textContent=t.name+' · '+(done?'两轮验证已结束。':'CPU '+hostAction+'，NPU '+deviceAction+'。');
   byId('spec-'+id).querySelectorAll('.probe').forEach(el=>el.style.left='min('+100*at/14+'%, calc(100% - 2px))');
  }
 }
@@ -543,7 +970,7 @@ function renderSpecOutcome(){
  const reason=rejected?'在第 '+(accepted+1)+' 个位置，目标模型选 '+last+'，草稿为 '+specDraft[accepted]+'。只保留匹配前缀，再追加 '+last+'。':'三个位置都匹配，目标模型再给出一个额外 token '+last+'。';
  byId('spec-result').textContent='目标模型并行评估 [42, 12, 34, 56] 的预测位置。'+reason+'本轮输出 ['+returned.join(', ')+']。';
  byId('spec-next-input').replaceChildren(specToken(last,'起点','fix'),...drafts.map(id=>specToken(id,'新草稿','candidate')));
- byId('spec-next-note').textContent='若 42 在位置 100，R1 就从位置 '+(101+accepted)+' 的 '+last+' 续写。异步路径可先排 4 个位置；GPU 根据验证结果更新起点，从 '+last+' 生成新草稿，再将这四个 ID 填入 R1。';
+ byId('spec-next-note').textContent='若 42 在位置 100，R1 就从位置 '+(101+accepted)+' 的 '+last+' 续写。异步路径可先排 4 个位置；NPU 根据验证结果更新起点，从 '+last+' 生成新草稿，再将这四个 ID 填入 R1。';
  const ledger=byId('spec-ledger');
  const title=document.createElement('b');title.textContent='异步路径的 CPU 回收 R0　';
  ledger.replaceChildren(title,'本轮登记 4 个输出占位；按未接受的草稿数回退 '+rejected+'，再按实际返回数结清 '+returned.length+'。本轮占位贡献为 4 − '+rejected+' − '+returned.length+' = 0。已计算长度回退 '+rejected+' 个位置；R1 已登记的占位仍归 R1。');
@@ -556,9 +983,9 @@ renderSpecTime();renderSpecOutcome();
 const boundaries=[
  {label:'EOS / 取消',title:'停止条件与迟到回包',events:['请求的下一批可能已经提交。','前一批回收时命中 EOS，或引擎收到取消请求。','后续批次仍可能带着该请求的结果返回。'],handler:'以回收时的请求状态为准',text:'引擎在处理批结果前处理已收到的 abort。正常回收时逐个追加 token 并检查停止条件，截掉停止点之后的输出。已完成或已移除请求的迟到结果会被跳过。',refs:['settle','late']},
  {label:'结构化输出',title:'语法掩码依赖上一轮',events:['请求启用结构化输出，且此前还有输出占位。','本批前向可以先提交。','下一次采样所需的语法状态要等旧 token 回收。'],handler:'推迟依赖旧 token 的采样',text:'引擎保存本批调度输出，先回收前一批并更新请求，再计算本批 grammar bitmask、提交采样。前向和采样在这里有不同的等待条件。',refs:['placeholder','grammar']},
- {label:'推测解码',title:'草稿长度与实际接受数不同',events:['调度阶段把已安排的 draft 数纳入占位。','验证阶段可能拒绝部分草稿。','回收时实际生成数量已经确定。'],handler:'扣除拒绝量，再结清返回量',text:'调度器按被拒绝的草稿数回退已计算长度及相应占位，再按实际返回的 token 结清其余占位。支持情况取决于具体方法和后端，上游测试包含 EAGLE3 和 GPU n-gram。',refs:['reject','settle','tests']},
+ {label:'投机解码',title:'草稿长度与实际接受数不同',events:['调度阶段把已安排的 draft 数纳入占位。','验证阶段可能拒绝部分草稿。','回收时实际生成数量已经确定。'],handler:'扣除拒绝量，再结清返回量',text:'调度器按被拒绝的草稿数回退已计算长度及相应占位，再按实际返回的 token 结清其余占位。支持情况取决于具体方法和后端，上游测试包含 EAGLE3 和 NPU n-gram。',refs:['reject','settle','tests']},
  {label:'抢占',title:'旧一轮回包遇到请求重排',events:['请求有在途计算时被抢占。','引擎记录旧计算，重置当前占位。','旧结果可能在请求重排之后到达。'],handler:'区分旧输出与新的请求账本',text:'普通抢占路径可交付旧 token；旧输出不冲减新一轮的占位。需要丢弃旧结果的模式会单独标记，并在回收时跳过。',refs:['stale','late']},
- {label:'流水线并行',title:'看见队列，还要看 PP 配置',events:['PP 表示流水线并行的级数。','关闭异步调度时，最大在途批次数为 PP。','开启时，最大在途批次数为 PP + 1。'],handler:'同时核对开关和容量',text:'当 PP=1，容量从 1 变为 2。即使关闭异步调度，PP>1 的引擎也可以使用批次队列来填满流水线。',refs:['depth','queue_init']}
+ {label:'流水线并行',title:'看见队列，还要看 PP 配置',events:['PP 表示流水线并行的级数。','关闭异步调度时，最大在途批次数为 PP。','开启时，最大在途批次数为 PP + 1。'],handler:'同时核对开关和容量',text:'在 v0.34.0 中，当 PP=1，容量从 1 变为 2。即使关闭异步调度，PP>1 的引擎也可以使用批次队列来填满流水线。',refs:['depth','queue_init']}
 ];
 refs.queue_init=[core,218,255,'队列创建与执行入口'];
 choices('boundary-options',boundaries.map(s=>s.label),i=>{
@@ -573,5 +1000,405 @@ choices('boundary-options',boundaries.map(s=>s.label),i=>{
   const a=document.createElement('a'); a.textContent=refs[key][3];linkRef(a,key);links.append(a);
  });
 });
+// Rows refer to the exact v0.34.0 sources embedded by the build script.
+const blocks={"syncSend": ["vllm/v1/engine/core.py", 723, 724, [[723, "scheduler_output = self.scheduler.schedule(self._should_throttle_prefills())"], [724, "future = self.model_executor.execute_model(scheduler_output, non_block=True)"]]], "syncWait": ["vllm/v1/engine/core.py", 730, 732, [[730, "model_output = self._wait_for_output(future)"], [731, "if model_output is None:"], [732, "    model_output = self.model_executor.sample_tokens(grammar_output)"]]], "advance": ["vllm/v1/core/sched/scheduler.py", 1912, 1912, [[1912, "request.num_computed_tokens += num_scheduled_token"]]], "reserve": ["vllm/v1/core/sched/async_scheduler.py", 35, 38, [[35, "cur_num_spec_tokens = len(spec_decode_tokens.get(req_id, ()))"], [36, "request.num_output_placeholders += ("], [37, "    self.num_sampled_tokens_per_step + cur_num_spec_tokens"], [38, ")"]]], "leave": ["vllm/v1/engine/core.py", 813, 819, [[813, "batch_queue.appendleft((future, scheduler_output, exec_future))"], [814, "if len(batch_queue) &lt; self.batch_queue_size and ("], [815, "    model_executed or self.scheduler.has_requests()"], [816, "):"], [819, "    return None, model_executed"]]], "budget": ["vllm/v1/core/sched/scheduler.py", 855, 859, [[855, "num_new_tokens = ("], [856, "    request.num_tokens_with_spec"], [857, "    + request.num_output_placeholders"], [858, "    - request.num_computed_tokens"], [859, ")"]]], "save": ["vllm/v1/worker/gpu/input_batch.py", 603, 603, [[603, "tl.store(last_sampled_tokens_ptr + req_state_idx, token_id)"]]], "use": ["vllm/v1/worker/gpu/input_batch.py", 458, 459, [[458, "last_token_id = tl.load(last_sampled_tokens_ptr + req_state_idx)"], [459, "tl.store(input_ids_ptr + logits_start, last_token_id)"]]], "pop": ["vllm/v1/engine/core.py", 828, 828, [[828, "future, scheduler_output, exec_model_fut = batch_queue.pop()"]]], "add": ["vllm/v1/core/sched/scheduler.py", 2888, 2888, [[2888, "request.append_output_token_ids(output_token_id)"]]], "settle": ["vllm/v1/core/sched/scheduler.py", 2901, 2904, [[2901, "if not is_stale and request.num_output_placeholders &gt; 0:"], [2903, "    request.num_output_placeholders -= num_new_tokens"], [2904, "    assert request.num_output_placeholders &gt;= 0"]]], "stop": ["vllm/v1/core/sched/scheduler.py", 2892, 2892, [[2892, "stopped = check_stop(request, self.max_model_len)"]]], "unit": ["tests/v1/core/test_async_scheduler.py", 62, 65, [[62, "assert req0.num_output_tokens == max_tokens"], [63, "assert req1.num_output_tokens == max_tokens"], [65, "assert total_num_scheduled_tokens == expected_total_num_scheduled_tokens"]]]};
+const changes={"13064": {"n": 13064, "sha": "9206b3d7ecf5ac05ba22d45740609e570d3d171e", "utc": "2025-02-15T11:59:02Z", "title": "[V1][PP] Run engine busy loop with batch queue"}, "19970": {"n": 19970, "sha": "d4d309409f2396e68e4b5a67ede194913502388b", "utc": "2025-07-15T06:01:46Z", "title": "Implement Async Scheduling"}, "23569": {"n": 23569, "sha": "cee182b2970b56d3f9d5aa0017ce165cbdb788f6", "utc": "2025-09-06T01:20:17Z", "title": "[Perf][V1] Fully overlap model execution"}, "24539": {"n": 24539, "sha": "b7433ca1a47732394b1bdea4099d98389515954b", "utc": "2025-09-18T05:07:24Z", "title": "[Spec Decode] Efficient padded speculation"}, "26866": {"n": 26866, "sha": "0cdbe7b744b7d3a46dc2443cd16b5ed3465e6776", "utc": "2025-11-01T00:35:05Z", "title": "[Core] Async scheduling + structured outputs compatibility"}, "24799": {"n": 24799, "sha": "d8874c61a55e40db4ada047f1736c38c86439fff", "utc": "2025-11-17T20:16:20Z", "title": "[Core] Async Scheduling X Spec Decoding Compatibility"}, "27614": {"n": 27614, "sha": "c2ff33cc8c461e3aca045f6125662ca4ded888a8", "utc": "2025-12-29T20:20:55Z", "title": "[Core] Enable async scheduling by default"}, "29821": {"n": 29821, "sha": "f7008ce1c4c1cf92d8cc13ad7e966d4b82a32c65", "utc": "2026-01-06T18:50:37Z", "title": "[Perf] Async Scheduling + Speculative Decoding + Structured Outputs"}, "31998": {"n": 31998, "sha": "3adffd5b9038c9ea94cb764c5cfe9f67d0207ec8", "utc": "2026-01-09T23:09:34Z", "title": "[Misc] Enable async scheduling by default with spec decoding"}, "32618": {"n": 32618, "sha": "3e440786afe763e892e12125ee7529f95f141c54", "utc": "2026-01-28T20:30:32Z", "title": "[Feature] Fully support for async scheduling + PP, 30.8% E2E throughput improvement, 31.8% TPOT improvement"}, "32951": {"n": 32951, "sha": "fafe76b4af175d48b9b69204c995ee167b46aca1", "utc": "2026-03-23T19:37:22Z", "title": "[Async][Spec Decoding] Zero-bubble async scheduling + spec decoding"}, "46066": {"n": 46066, "sha": "373eb314af66559f9ef9d6b50bc2cb835012ef34", "utc": "2026-07-06T13:50:38Z", "title": "[Bugfix][Core] Fix num_output_placeholders underflow with async scheduling + spec decode"}, "64145": {"n": 64145, "sha": "949de0581ae886c12dfc9b10910f4123b60847d5", "utc": "2026-11-19T06:51:34Z", "title": "[Core] Configurable async scheduling depth for Model Runner V2"}};
+const external=(url,label)=>'<a rel="noopener" target="_blank" href="'+url+'">'+label+' ↗</a>';
+function sourceBlock(key){
+ const [path,lo,hi,rows]=blocks[key];
+ const url=tagRoot+path+'#L'+lo+'-L'+hi;
+ return '<div class="snippet"><div>'+external(url,path.split('/').pop()+' · L'+lo+(lo===hi?'':'–'+hi))+'</div><pre>'+rows.map(([n,line])=>'<span><i>'+n+'</i><code>'+line+'</code></span>').join('')+'</pre></div>';
+}
+const events=[
+ {label:'① 同步时',k:3,p:0,c:3,q:'等 B₀ 回包，B₁ 还没排。',g:'B₀ 读取 11、22、33。',title:'两条路径都可以非阻塞提交',text:'先看关闭异步的情况。step() 提交 B₀，拿到一个稍后才有结果的凭据（Future）。同一次调用里就会等待前向结果，必要时采样，并在回收后才回到主循环排 B₁。',hint:'CPU 还没收到 42，当前没有已知的新输入。',keys:['syncSend','syncWait']},
+ {label:'② 开启后',k:3,p:1,c:3,q:'B₀ 已提交，队列还能放一批。',g:'B₀ 仍在处理同一份输入。',title:'回到同一时刻，记下一个待收输出',text:'调度器先把 3 个输入计入已排长度。因为这是最后一段输入，正常会采出 1 个 token，于是再登记 1 个输出占位。它只记录数量，CPU 还不知道 ID。',hint:'3 + 1 − 3 = 1，可以提前排一个输入位置。',keys:['advance','reserve']},
+ {label:'③ 排 B₁',k:3,p:2,c:4,q:'B₀、B₁ 都已提交，先等 B₀。',g:'B₀ 尚未采完，B₁ 等真实输入。',title:'等 B₀ 之前，已经能再调一次 schedule()',text:'B₀ 入队后还有空位，引擎先返回。再进循环时，用上一步的 3 + 1 − 3 算出 1。排完 B₁，已排输入加 1，待回收输出也加 1。',hint:'差值还是 1。队列已经满了，且最多输出 2 个 token，不能据此再排 B₂。',keys:['leave','budget']},
+ {label:'④ 传 42',k:3,p:2,c:4,q:'按提交顺序等待 B₀ 的结果。',g:'A 的槽写入 42，B₁ 取 42 做输入。',title:'先排位置，执行时再读真实的 42',text:'B₀ 采样后，NPU 将结果存到请求 A 的状态槽。B₁ 按 A 的槽读取 42，填进模型输入。只要设备上的写入先于读取，就无需把 42 先传回 CPU 再发给 NPU。',hint:'这次只更新 NPU，CPU 的三个计数都没变。',keys:['save','use']},
+ {label:'⑤ 收 B₀',k:4,p:1,c:4,q:'B₀ 已回收，B₁ 还有一个输出在途。',g:'B₁ 用 42 算下一个 token。',title:'CPU 收到 42，只结清 B₀ 的占位',text:'从队列尾部拿出最早提交的批次，用它自己的调度结果更新请求。已知长度加 1，待回收数减 1。B₁ 已经排过，不能再把 42 排一遍。',hint:'已知长度与待回收数之和仍是 5。',keys:['pop','add','settle']},
+ {label:'⑥ 收 B₁',k:5,p:0,c:4,q:'两批回收完毕，输出为 42、17。',g:'B₁ 已采出 17，无需再输入 17。',title:'知道 5 个 token，为什么只算了 4 个？',text:'B₀ 处理 3 个提示 token，B₁ 处理 42 并生成 17。已经达到输出上限 2，无需用 17 再预测下一个。计算差值之外还要看上限和停止条件。',hint:'最后一个输出 17 没有再作为输入。差值 1 不代表还会再排一批。',keys:['stop','unit']}
+];
+const walkTabs=byId('walk-tabs');
+let eventNo=0;
+function walk(i) {
+ const s=events[i]; eventNo=i;
+ for(const node of walkTabs.children)node.setAttribute('aria-pressed',String(+node.dataset.step===i));
+ for(const [key,val] of Object.entries({k:s.k,p:s.p,c:s.c,d:s.k+s.p-s.c,q:s.q,g:s.g,heading:s.title,explain:s.text,budget:s.hint,n:i===0?'同步 · 对照':'异步 · 第 '+i+' 步 / 5'}))byId('walk-'+key).textContent=val;
+ byId('walk-ids').innerHTML=[11,22,33,42,17].slice(0,s.k).map((x,j)=>'<span class="token'+(j>=3?' new':'')+'">'+x+'</span>').join('');
+ byId('walk-source').innerHTML=s.keys.map(sourceBlock).join('');
+ byId('walk-prev').disabled=i===0;
+ byId('walk-next').textContent=i===events.length-1?'看上游合入记录 →':'下一步 →';
+}
+events.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.label;b.dataset.step=i;b.onclick=()=>walk(i);walkTabs.append(b)});
+byId('walk-prev').onclick=()=>walk(eventNo-1);
+byId('walk-next').onclick=()=>eventNo===events.length-1?go('history'):walk(eventNo+1);
+walk(0);
+
+const baseURL='https://github.com/vllm-project/vllm/';
+const prURL=n=>baseURL+'pull/'+n;
+const atMerge={
+ 13064:['vllm/v1/engine/core.py',176,195,'put_nowait() 与 future.result()'],
+ 19970:['vllm/v1/core/sched/async_scheduler.py',21,40,'num_output_placeholders += 1'],
+ 23569:['vllm/v1/worker/gpu_model_runner.py',748,773,'prev_sampled_token_ids'],
+ 24799:['vllm/v1/core/sched/async_scheduler.py',23,37,'1 + cur_num_spec_tokens'],
+ 27614:['vllm/config/vllm.py',571,603,'未传开关时的条件分支'],
+ 31998:['vllm/config/vllm.py',594,634,'EagleModelTypes 及其他限制']
+};
+const lessons=[
+ [13064,'队列','怎样先提交，稍后再收？','最初为了让流水线并行的各级忙起来，引擎把批次提交和结果回收分开。队列保存执行凭据和本批计划。','即使有空位，同一个请求还缺下一个 token，调度器凭什么为它排下一轮？','queue','engine','看队列'],
+ [19970,'调度器','还没拿到 ID，能先排吗？','第一版 AsyncScheduler 记录待回收的输出数。普通生成时，用这个数给同一请求预排下一个位置。最初需要显式开启，投机解码等组合还不支持。','CPU 能排出位置，Worker 如果还在等上一轮的输出传回主机，下一轮的输入准备仍会被拖住。','placeholder','walk','看 3 + 1 − 3'],
+ [23569,'Worker','谁还在等采样结果？','历史版本在设备保留上一轮的采样结果，把等待回传的工作交给输出线程，给下一轮 CPU 输入准备留出与 GPU 计算重叠的机会。','今天的示例按请求槽读写。输出线程在取结果时仍会同步，下一次前向也仍依赖上一次采样。','load','handoff','看设备如何读 42'],
+ [24799,'投机解码','验证前不知道接受几个，怎么排？','最初支持 EAGLE 类路径。Worker 缓存草稿 ID，调度器先按本轮预计的输出数占位。三个草稿加一个正常输出，共四个位置。','如果只接受一个草稿，就退回两个位置，再结清两个实际输出。新一轮已排的占位仍保留。','reject','speculative-decoding','试试只接受一个'],
+ [27614,'默认策略','用户不传开关时，走哪条路径？','这次合入让兼容的普通生成配置默认开启。当时仍排除投机解码及多级流水线等情况。','能显式打开和默认开启是两次不同的决定。后来默认值又扩展到部分投机配置。','config','measure','看启用条件'],
+ [31998,'投机默认值','哪些投机方法先默认开启？','当时满足其他条件的 EAGLE / MTP 类配置也可以自动开启。关闭 padded drafter batch 或使用其他方法时仍有回退。','这是当时的历史条件。要判断 v0.34.0 是否启用，应看该版本的实际配置和平台处理。','config','measure','核对版本配置']
+];
+const extras={
+ 24539:'为投机解码提供填充后的批处理路径，为后续异步支持打下基础。',
+ 26866:'支持结构化输出。语法依赖上一轮时，先提交前向，推迟采样。',
+ 29821:'支持异步调度、投机解码与结构化输出同时启用。按需取草稿 ID 计算掩码。',
+ 32618:'完善流水线并行支持，由最后一级广播采样结果，供其他级使用。',
+ 32951:'优化当时的 GPU Runner。CPU 先按草稿全接收做准备，设备保留准确状态，再修正 CPU 计数。',
+ 46066:'修复强制抢占后旧的投机结果再次扣减占位、导致计数为负的问题。',
+ 64145:'v0.34.0 之后的改动。Model Runner V2 支持配置异步深度，默认深度仍为 2。'
+};
+function mergeMeta(n){const {utc,sha}=changes[n];return '<time>'+utc.slice(0,10)+'</time> · '+external(prURL(n),'PR #'+n)+' · '+external(baseURL+'commit/'+sha,sha.slice(0,7))}
+function selectChange(i){
+ const [n,area,question,solution,takeaway,ref,target,cta]=lessons[i];
+ [...byId('merge-list').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ const detail=byId('merge-detail');
+ detail.innerHTML='<div class="eyebrow">'+mergeMeta(n)+'</div><h3>'+question+'</h3><p>'+solution+'</p><p class="merge-thought">'+takeaway+'</p><div class="cite">对照 v0.34.0　<a id="merge-ref">'+refs[ref][3]+'</a></div><div class="walk-nav"><button class="btn" id="lesson-jump">'+cta+'</button><button class="btn primary" id="pr-step">'+(i===lessons.length-1?'做自测':'下一次合入 →')+'</button></div>';
+ linkRef(byId('merge-ref'),ref);
+ const [oldPath,from,to,note]=atMerge[n];
+ const historyLink=document.createElement('div');
+ historyLink.className='cite';
+ historyLink.innerHTML='合入时源码　'+external(baseURL+'blob/'+changes[n].sha+'/'+oldPath+'#L'+from+'-L'+to,note);
+ detail.querySelector('.cite').before(historyLink);
+ byId('lesson-jump').onclick=()=>{if(target==='walk')walk(1);go(target)};
+ byId('pr-step').onclick=()=>i===lessons.length-1?go('check'):selectChange(i+1);
+}
+lessons.forEach(([n,area],i)=>{const b=document.createElement('button');b.innerHTML='<time>'+changes[n].utc.slice(0,10)+'</time><strong>'+area+'</strong><span>#'+n+'</span>';b.onclick=()=>selectChange(i);byId('merge-list').append(b)});
+selectChange(0);
+byId('extra-merges').innerHTML=Object.keys(extras).sort((a,b)=>changes[a].utc.localeCompare(changes[b].utc)).map(n=>'<p>'+mergeMeta(n)+'<span>'+extras[n]+'</span></p>').join('');
+const items=[
+ ['两处都有 non_block=True，怎么认出异步调度？',['看是否有 Future','看能否在回收 B₀ 前排 B₁'],1,'单批路径也有 Future。关键是有空位时引擎先返回主循环，同一请求又有可排的位置。','queue'],
+ ['输入有 3 个 token。排完最后一段后，CPU 还没收到输出。此时能先排几个输入？',['1 个位置','0 个，要先收到 42'],0,'普通生成且未触及上限时，已知 3 个，加 1 个待收输出，减已排的 3 个，得到 1。','budget'],
+ ['如果 42 恰好是结束符，已经提交的 B₁ 怎么办？',['照常交付 17','跳过已结束请求的迟到结果'],1,'可能已经多算了一步。回收时发现请求已移除或结束，调度器会跳过它的结果。','late']
+];
+const answers=[];
+items.forEach(([question,options,correct,why,ref],i)=>{
+ const card=document.createElement('article');card.className='panel question';
+ card.innerHTML='<div class="eyebrow">0'+(i+1)+' / 03</div><h3>'+question+'</h3><div class="options"></div><p aria-live="polite"></p><a hidden>读对应源码 ↗</a>';
+ const p=card.querySelector('p'),a=card.querySelector('a'),group=card.querySelector('.options');
+ linkRef(a,ref);
+ options.forEach((s,j)=>{const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed','false');b.onclick=()=>{
+   answers[i]=j===correct;
+   for(const btn of group.children){btn.setAttribute('aria-pressed',String(btn===b));btn.classList.toggle('wrong',btn===b&&!answers[i])}
+   p.textContent=(answers[i]?'答对了。':'再想一想。')+why;a.hidden=false;
+   byId('score').textContent='已答对 '+answers.filter(Boolean).length+' / 3';
+ };group.append(b)});
+ byId('question-grid').append(card);
+});
+
+// The introduction uses one ordinary request with room for two generated tokens.
+const introSlides = slides.filter(s=>s.classList.contains('primer'));
+let wordStep=0,relayStep=0,pick='',whyStep=0,playing=0;
+const promptText='中国的首都是';
+const wordLabels=['先读输入','写出第一个字','写出第二个字'];
+const wordNotes=[
+ '<strong>先从一句没写完的话开始。</strong>模型读入左边六个字，根据这六个字算接下来最可能出现的字。点下方按钮看它写出第一个字。',
+ '<strong>现在，刚生成的“北”变成了下一轮的输入。</strong>第二轮要根据“中国的首都是北”继续往下写。还没拿到“北”时，就不能照这个上下文算出下一个字。',
+ '<strong>写出两个字，前后要算两轮。</strong>第一轮的输出“北”是第二轮需要的输入。我们要弄清楚，两次计算之间为什么还会有一段等待。'
+];
+const storyPrev=byId('story-prev'),storyNext=byId('story-next');
+const currentStory=()=>introSlides.indexOf(slides[pageIndex]);
+const introTabs=['怎样写字','原来流程','哪里慢了','能否提前','前后对比','拆开一轮','异步源码','三次合入','真机实测'];
+for(const slide of introSlides){
+ slide.querySelector('.story-nav').innerHTML=introSlides.map((s,i)=>'<button data-route="'+s.id+'" '+(slide===s?'aria-current="step"':'')+'><span>0'+(i+1)+'</span>'+introTabs[i]+'</button>').join('');
+ for(const button of slide.querySelectorAll('[data-route]'))button.onclick=()=>go(button.dataset.route);
+}
+function drawWords(){
+ byId('word-phase').textContent=wordLabels[wordStep];
+ byId('letters').innerHTML=[...promptText+'北京'].map((c,i)=>{
+  const future=i>=6+wordStep;
+  return '<span class="'+(future?'blank':i>=6?'written':'')+'">'+(future?'':c)+'</span>'
+ }).join('');
+ byId('prompt-read').innerHTML=[
+  '<span>第 1 轮</span> 根据“中国的首都是” <b>→</b> 接下来写什么？',
+  '<span>第 2 轮</span> 根据“中国的首都是<b>北</b>” <b>→</b> 接下来写什么？',
+  '<span>完成</span> 第 1 轮写出 <b>北</b>　→　第 2 轮接着写出 <b>京</b>'
+ ][wordStep];
+ byId('word-take').innerHTML=wordNotes[wordStep];
+ storyNext.textContent=['生成第一个字 →','接着写第二个字 →','看原来怎么做 →'][wordStep];
+ storyPrev.disabled=wordStep===0;
+}
+const relayData=[
+ ['CPU','安排第一轮','把输入交给模型','CPU 安排第一轮，让 NPU 根据“中国的首都是”生成一个字。','很多人可以同时提问。CPU 要决定这一批处理谁、给每个请求分几个输入位置。这件事就叫调度。'],
+ ['NPU','算出“北”','把结果传回 CPU','NPU 算出第一个字“北”，把这个结果传回 CPU。','为什么原来要等？模型可能发出结束信号。CPU 先拿到结果，就能确定这个请求是否还要继续。'],
+ ['CPU','安排第二轮','检查是否继续','CPU 收到“北”，确认还要继续，安排第二轮的一个输入位置。','注意看 NPU。它已经算完了“北”，却还没有收到第二轮任务。'],
+ ['NPU','算出“京”','第二轮完成','NPU 现在既有“北”，也有第二轮的任务安排，可以接着算出“京”。','“北”必须先算出来。但安排下一轮这件事，真的也得等到“北”出来吗？']
+];
+function drawRelay(i){
+ relayStep=i;
+ byId('relay').innerHTML=relayData.map(([role,task,tip],j)=>'<button class="'+(j%2?'compute':'planning')+'" aria-pressed="'+(i===j)+'"><span>0'+(j+1)+'　'+role+'</span><b>'+task+'</b><small>'+tip+'</small></button>').join('');
+ [...byId('relay').children].forEach((b,j)=>b.onclick=()=>drawRelay(j));
+ byId('relay-live').textContent=relayData[i][3];
+ byId('relay-take').innerHTML='<strong>第 '+(i+1)+' 步 / 4　</strong>'+relayData[i][4];
+ storyNext.textContent=['看 NPU 算第一个字 →','看 CPU 收到结果后做什么 →','看 NPU 算第二个字 →','看看时间花在哪 →'][i];
+}
+function chooseAction(value){
+ pick=value;
+ byId('do-plan').setAttribute('aria-pressed',String(pick==='plan'));
+ byId('do-compute').setAttribute('aria-pressed',String(pick==='compute'));
+ byId('ghost-letter').classList.toggle('reserved',pick==='plan');
+ byId('pick-answer').innerHTML=pick==='plan'?
+ '<strong>可以先留一格。这就叫“占位”。</strong>CPU 先假设还要继续，把这个请求排进下一批，留一个输入位置。NPU 算出“北”后，直接把它填进去。如果第一轮就结束，多算的结果会被丢弃。':
+ '<strong>这一步还得等。</strong>第一个字如果换成别的字，下一轮的输入也会变。NPU 得先得到真实的字。CPU 倒是已经知道会有一个字，可以先安排它的位置。';
+ storyNext.textContent='对比改动前后 →';
+}
+byId('do-plan').onclick=()=>chooseAction('plan');
+byId('do-compute').onclick=()=>chooseAction('compute');
+
+function makeTrace(isAsync,compare){
+ const part=(type,x,n,label,brief)=>'<span class="seg '+type+'" data-x="'+x+'" data-end="'+(x+n)+'" style="left:'+x*10+'%;width:'+n*10+'%"><b>'+label+'</b><em>'+brief+'</em></span>';
+ const lane=(label,content)=>'<div class="strip"><span>'+label+'</span><div class="rail">'+content+(compare?'<i class="now-line"></i>':'')+'</div></div>';
+ const heading=compare?'<div class="duet-label"><strong>'+(isAsync?'开启异步调度':'原来 · 同步调度')+'</strong><span>'+(isAsync?'8 毫秒':'10 毫秒')+'</span></div>':'';
+ const cpu=lane('CPU',part('plan',isAsync?1:4,2,'排第二轮','排任务')+(!isAsync?part('muted',0,4,'等第一轮结果','等结果'):''));
+ const gpu=lane('NPU',part('calc',0,4,'算第一个字“北”','算“北”')+(!isAsync?part('pause',4,2,'空等','空等'):'')+part('calc',isAsync?4:6,4,'用“北”算“京”','算“京”'));
+ const ticks='<div class="strip scale-row"><span>毫秒</span><div>'+[0,2,4,6,8,10].map(n=>'<span>'+n+'</span>').join('')+'</div></div>';
+ return '<div class="clock-trace '+(isAsync?'new-trace':'old-trace')+'">'+heading+cpu+gpu+(compare?'':ticks)+'</div>';
+}
+byId('gap-chart').innerHTML=makeTrace(false,false);
+byId('both-charts').innerHTML=makeTrace(false,true)+makeTrace(true,true);
+const range=byId('compare-range');
+const compareBlurb=[
+ '<strong>两边都开始算第一个字。</strong>此时两边的 CPU 都还不知道具体会写出什么字。',
+ '<strong>第一轮还在算，异步侧已经在排第二轮。</strong>它只预留一个输入位置。同步侧还在等“北”传回来。',
+ '<strong>下一轮排好了，但不能提前算。</strong>此时 NPU 还没生成“北”。提前准备只消除了排任务的等待，前后两个字之间的依赖仍然存在。',
+ '<strong>“北”出来了。此时最容易看出差别。</strong>原来的 NPU 在等 CPU 排第二轮。异步侧的任务已经排好，NPU 直接用自己保存的“北”去算“京”。',
+ '<strong>现在两边都在算“京”。</strong>同步侧到第 6 毫秒才开工，异步侧从第 4 毫秒就开始了。算字本身仍然花 4 毫秒。',
+ '<strong>异步侧已经写完“北京”。</strong>同步侧还在算“京”。两边做了相同的计算，异步侧把中间 2 毫秒的等待省下来了。',
+ '<strong>答案一样，都是“北京”。</strong>同步用 10 毫秒，异步用 8 毫秒。让 CPU 排第二轮和 NPU 算第一轮同时进行，就是这次节省的来源。'
+];
+function paintTime(t){
+ range.value=String(t); byId('now-ms').textContent=Number(t.toFixed(1))+' 毫秒';
+ for(const rail of byId('both-charts').querySelectorAll('.rail')){
+  rail.querySelector('.now-line').style.left='calc('+t*10+'% - 1px)';
+  for (const item of rail.querySelectorAll('.seg')){
+   item.classList.toggle('live-now', +item.dataset.x<=t&&t<+item.dataset.end);
+   item.classList.toggle('later', +item.dataset.x>t);
+  }
+ }
+ const n=[1,3,4,6,8,10].filter(x=>t>=x).length;
+ if(byId('compare-note').dataset.n!==String(n)){
+  byId('compare-note').dataset.n=String(n);byId('compare-note').innerHTML=compareBlurb[n];
+ }
+}
+function stopStory(){cancelAnimationFrame(playing);playing=0;byId('play-compare').textContent='▶ 从头播放'}
+byId('play-compare').onclick=()=>{
+ if(playing){stopStory();return}
+ const start=performance.now();byId('play-compare').textContent='Ⅱ 暂停';
+ function tick(now){const t=Math.min(10,Math.floor((now-start)/180)/10);paintTime(t);if(t<10)playing=requestAnimationFrame(tick);else stopStory()}
+ paintTime(0);playing=requestAnimationFrame(tick);
+};
+range.oninput=()=>{stopStory();paintTime(+range.value)};
+const whyList=[
+ ['谁让 CPU 可以晚些收结果？','EngineCore · 批次队列',13064,'把“安排任务”和“收结果”分开','同步路径提交后就在本轮等待。队列路径先保存这一轮的结果凭据。如果还有空位，引擎就能回去再排一轮，之后按顺序取回结果。','leave','queue','engine','跟着队列看一次'],
+ ['还没有“北”，怎么排？','AsyncScheduler · 占位',19970,'CPU 只需要知道数量','“中国的首都是”有 6 个字。本例每字一个 token，不使用投机解码。安排完这 6 个输入后，给本轮将生成的 1 个字占位。所以下一轮可以安排 6 + 1 − 6 = 1 个输入。','budget','placeholder','ledger','换成 3 个输入再算一次'],
+ ['谁把“北”填到下一轮？','Worker · 设备端传递',23569,'NPU 直接读到上一次的输出','NPU 把“北”的真实编号存到这个请求自己的位置。第二轮准备输入时读出它。回传给 CPU 的工作仍会进行，但下一轮不必等它绕回 CPU 再回来。','use','save','handoff','看请求如何找到自己的字']
+];
+function why(i){
+ whyStep=i;
+ const [question,label,n,title,text,block,ref,target,button]=whyList[i];
+ [...byId('why-tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ const dest=byId('why-code');
+ dest.innerHTML='<h3>'+title+'</h3><p>'+text+'</p>'+sourceBlock(block)+'<div class="why-links"><a id="why-ref">'+refs[ref][3]+' ↗</a>'+external(prURL(n),'历史 PR #'+n)+'<button id="why-more">'+button+' →</button></div>';
+ linkRef(byId('why-ref'),ref);
+ byId('why-more').onclick=()=>go(target);
+ storyNext.textContent=['下一步，看占位 →','下一步，看真实输入 →','看三个 PR 怎么改 →'][i];
+}
+whyList.forEach(([question,label],i)=>{const b=document.createElement('button');b.innerHTML='<span>0'+(i+1)+'</span><div>'+question+'<small>'+label+'</small></div>';b.onclick=()=>why(i);byId('why-tabs').append(b)});
+function showStory(){
+ stopStory();const i=currentStory();
+ document.body.classList.toggle('reading',i>=0);
+ byId('story-controls').hidden=i<0;
+ if(i<0)return;
+ storyPrev.disabled=false;
+ if(i===0)drawWords();
+ if(i===1)drawRelay(relayStep);
+ if(i===2)storyNext.textContent='想想哪一步能提前 →';
+ if(i===3)storyNext.textContent=pick?'对比改动前后 →':'看答案 →';
+ if(i===4){paintTime(5);storyNext.textContent='拆开一轮看代码 →'}
+ if(i===5)drawFlow(flowIndex);
+ if(i===6)why(whyStep);
+ if(i===7)drawRevision(revisionIndex);
+ if(i===8)storyNext.textContent='继续看上游合入记录 →';
+}
+function episode(d){
+ const i=currentStory();
+ if(i===0&&wordStep+d>=0&&wordStep+d<=2){wordStep+=d;drawWords();return}
+ if(i===1&&relayStep+d>=0&&relayStep+d<=3){drawRelay(relayStep+d);return}
+ if(i===3&&d===1&&!pick){chooseAction('plan');return}
+ if(i===5&&flowIndex+d>=0&&flowIndex+d<6){drawFlow(flowIndex+d);return}
+ if(i===6&&whyStep+d>=0&&whyStep+d<=2){why(whyStep+d);return}
+ if(i===7&&revisionIndex+d>=0&&revisionIndex+d<=2){drawRevision(revisionIndex+d);return}
+ if(i===4&&d>0)flowIndex=0;
+ if(i===6&&d<0)flowIndex=5;
+ if(i===5&&d>0)whyStep=0;
+ if(i===7&&d<0)whyStep=2;
+ if(i===6&&d>0)revisionIndex=0;
+ if(i===8&&d<0)revisionIndex=2;
+ if(i===8&&d===1){selectChange(0);go('history');return}
+ if(i===4&&d===1)whyStep=0;
+ if(i===0&&d===1)relayStep=0;
+ if(i===2&&d<0)relayStep=3;
+ if(i===1&&d<0)wordStep=2;
+ if(introSlides[i+d])go(introSlides[i+d].id);
+}
+storyPrev.onclick=()=>episode(-1);
+storyNext.onclick=()=>episode(1);
+byId('restart-class').onclick=()=>{
+ wordStep=relayStep=whyStep=flowIndex=revisionIndex=scaleMode=0;pick='';pickSample.value='8';plotTrace();
+ byId('ghost-letter').classList.remove('reserved');
+ for(const id of ['do-plan','do-compute'])byId(id).setAttribute('aria-pressed','false');
+ byId('pick-answer').textContent='哪件事只需要知道数量，哪件事必须知道具体的字？';
+ go('start');
+};
+const ascendRoot='https://github.com/vllm-project/vllm-ascend/blob/c8832bffa5e3276067f00523c68520e3468e1a8e/vllm_ascend/worker/v2/model_runner.py';
+const modelFile=tagRoot+'vllm/v1/worker/gpu/model_runner.py',coreFile=tagRoot+'vllm/v1/engine/core.py';
+byId('sync-chain').href=coreFile+'#L713-L742';
+byId('sync-chain').target='_blank';byId('sync-chain').rel='noopener';
+const flowSteps=[
+ ['CPU','安排任务','EngineCore.step() → Scheduler.schedule()','引擎问调度器，这一批轮到谁？调度器给请求分配输入位置和缓存空间，返回一张任务单 SchedulerOutput。','能提前。这里只要知道接下来有几个输入，就能按预算分配。KV 缓存用来保存过去算过的信息。',coreFile+'#L723-L724','引擎下发',tagRoot+'vllm/v1/core/sched/scheduler.py#L1778-L1800','任务单'],
+ ['CPU','准备输入','Worker.execute_model() → prepare_inputs()','Worker 接到任务单，在 CPU 上安排输入的排列顺序、准备索引，再把数据和操作交给 NPU。','能提前准备一部分。先确定哪个请求放在哪一行。真正往这一行填上一个字的编号，还得等它算出来。',ascendRoot+'#L787-L841','Ascend 入口',ascendRoot+'#L1256-L1268','准备输入'],
+ ['NPU','运行模型','execute_model() → run_fullgraph() 或 model(…)','模型根据已有内容算出下一段文字的候选分数。这个过程叫前向计算。','得等真实输入。要根据“中国的首都是北”做下一次前向，输入里就得有“北”的编号。',modelFile+'#L2119-L2169','前向分支',ascendRoot+'#L1172-L1185','NPU 读真实编号'],
+ ['NPU','选出“北”','sample_tokens() → sample()','根据候选分数挑出一个编号，这叫采样。这里假设编号 42 代表“北”。NPU 会把它保存在这个请求自己的位置。','得等本轮的分数。下一轮通过请求索引读到真实编号 42，就算 CPU 还没收到它，也能正确接着算。',ascendRoot+'#L411-L430','Ascend 采样',ascendRoot+'#L1544-L1572','保存结果'],
+ ['传回','回传结果','AsyncOutput → get_output()','把本轮的编号从 NPU 传给 CPU，这个方向常写成 D2H。同步路径要先拿到结果，才继续处理这个请求。','可以与其他工作重叠。回传仍要做。异步时，NPU 已有下一轮用的编号，不必等 CPU 把它发回来。',tagRoot+'vllm/v1/worker/gpu/async_utils.py#L143-L157','发起拷贝',tagRoot+'vllm/v1/worker/gpu/async_utils.py#L178-L179','等待完成'],
+ ['CPU','更新请求','Scheduler.update_from_output()','CPU 记下“北”，检查有没有结束、是否达到输出上限。同步路径做完这一步，才能重新回到第 1 步排“京”。','判断结束得等结果。异步时允许先排一轮，再按顺序核对结果。若请求已结束，迟到的结果不能交给用户。',coreFile+'#L734-L742','同步回收',coreFile+'#L828-L847','队列回收']
+];
+let flowIndex=0,revisionIndex=0;
+const grid=byId('flow-grid');
+grid.innerHTML='<span class="flabel">CPU</span><span class="flabel">NPU</span>';
+flowSteps.forEach(([role,title],i)=>{
+ let btn=document.createElement('button');
+ btn.style.setProperty('--column',i+2);
+ btn.className=role==='NPU'?'device':role==='CPU'?'host':'transfer';
+ btn.innerHTML='<small>0'+(i+1)+'　'+role+'</small>'+title;
+ btn.onclick=()=>drawFlow(i);grid.append(btn);
+});
+function drawFlow(i){
+ flowIndex=i;
+ const [role,title,code,what,why,url,link,second,other]=flowSteps[i];
+ grid.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+ byId('flow-text').innerHTML='<div class="flow-links"><code>'+code+'</code><span>'+external(url,link)+'　'+external(second,other)+'</span></div><p>'+what+'</p><p><b>下一轮能提前吗？</b>'+why+'</p>';
+ storyNext.textContent=i===5?'看异步改了哪几处 →':'下一步，'+flowSteps[i+1][1]+' →';
+}
+const prStory=[
+ [19970,'先排位置','上一轮还没返回，怎么知道有活可排？',
+ '已知 6 个输入，已经安排 6 个。调度器一减得到 0，这个请求只能等新结果。',
+ '队列有空位，CPU 却排不出下一轮。',
+ '登记 1 个待回收的输出。6 + 1 − 6 = 1，下一轮就有 1 个位置可排。收到真实结果后再减掉占位。',
+ 'CPU 只知道数量。Worker 还需要真实编号。','request.num_output_placeholders += 1','vllm/v1/core/sched/async_scheduler.py#L21-L40',
+ [['等到结果','排下一轮','本轮计算','等调度'],['占位，排下一轮','回收','本轮计算','可继续准备']]], 
+ [23569,'设备传编号','位置已经排好了，为什么准备输入还会卡？',
+ '即使能提前排批，若 Worker 要先拿到回传结果，准备下一批时还是会停住。',
+ '编号在设备上已经有了，CPU 却要先等它传回来。',
+ '把回收交给输出线程，设备保留采样编号。批次顺序没变就直接复制，换了顺序就按索引填到正确的位置。',
+ '下一次前向仍然要读到真实编号。投机解码还多一个问题，实际接受了几个草稿？','self.input_batch.prev_sampled_token_ids','vllm/v1/worker/gpu_model_runner.py#L748-L773',
+ [['等编号回传','准备输入','计算和采样','等准备'],['准备下一批','收输出','计算和采样','读编号继续']]],
+ [32951,'修正草稿数','一次先猜好几个字，实际能用几个？',
+ '投机解码先提出几个候选，再让模型验证。假设猜了 3 个，最终只接受了 1 个。原来 CPU 要等接受数才能继续准备。',
+ '只要第 2 个草稿被拒绝，后面的位置就得调整。提前多算的 2 个位置不能直接拿来做前向。',
+ 'CPU 暂按 3 个准备，设备用准确的长度和位置执行。提交前向后，CPU 再把多记的 2 个扣掉。',
+ '需要设备上的准确状态和后续校正。这条历史优化针对投机解码，本课的真机对照没有开启它。','correction = optimistic_num_accepted - num_accepted','vllm/v1/worker/gpu_model_runner.py#L1372-L1402',
+ [['等接受数','准备输入','校验草稿','等准备'],['按上限先准备','校正','校验草稿','按准确值算']]]
+];
+function drawRevision(i){
+ revisionIndex=i;
+ const [n,caption,question,old,pain,change,limit,code,file,lines]=prStory[i];
+ [...byId('revs-tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ const mini=lines.map(([a,b,c,d],k)=>'<div class="rev-mini"><span>'+(k?'合入后':'合入前')+'</span><div><small>CPU</small><b class="'+(k?'plan':'pause')+'">'+a+'</b><b class="plan">'+b+'</b></div><div><small>设备</small><b class="calc">'+c+'</b><b class="'+(k?'calc':'pause')+'">'+d+'</b></div></div>').join('');
+ byId('revision').innerHTML='<div class="rev-main"><article><h3>'+question+'</h3><p><b>原来</b>'+old+'</p><p><b>问题</b>'+pain+'</p><p><b>改法</b>'+change+'</p><p><b>边界</b>'+limit+'</p></article><div class="board">'+mini+'<small>示意依赖顺序，宽度不表示耗时</small></div></div><div class="revision-src"><code>'+code+'</code><span>'+mergeMeta(n)+'　'+external(baseURL+'blob/'+changes[n].sha+'/'+file,'合入时的代码')+'</span></div>';
+ storyNext.textContent=i<2?'下一次合入，'+prStory[i+1][1]+' →':'看 Ascend 真机数据 →';
+}
+prStory.forEach(([n,caption],i)=>{const b=document.createElement('button');b.textContent='#'+n+'　'+caption;b.onclick=()=>drawRevision(i);byId('revs-tabs').append(b)});
+
+
+const profiling={"sync":{"bench":{"median":1115.972061},"rows":[{"n":2,"forward":[0,14840.537],"sample":[15577.872,15663.234],"post":[15667.073,15669.493],"read":[16719.815,16721.015],"copies":[[15667.954,15670.654],[15671.414,15674.234]],"next":17773.276,"schedule":[15849.771,15937.911],"prepare":[16082.201,16921.641]},{"n":3,"forward":[0,14756.374],"sample":[15505.109,15590.492],"post":[15594.371,15596.731],"read":[16584.971,16586.191],"copies":[[15595.571,15598.231],[15598.971,15601.651]],"next":17583.271,"schedule":[15759.215,15835.525],"prepare":[15965.895,16786.955]},{"n":4,"forward":[0,14756.355],"sample":[15497.17,15582.971],"post":[15586.711,15589.091],"read":[16569.471,16570.651],"copies":[[15587.911,15590.591],[15591.311,15593.991]],"next":17553.431,"schedule":[15747.794,15825.144],"prepare":[15961.304,16743.044]},{"n":5,"forward":[0,14757.794],"sample":[15505.909,15591.592],"post":[15595.251,15597.711],"read":[16566.691,16567.911],"copies":[[15596.471,15599.151],[15599.871,15602.571]],"next":17590.691,"schedule":[15753.793,15835.553],"prepare":[15965.363,16786.423]},{"n":6,"forward":[0,14714.014],"sample":[15454.089,15540.651],"post":[15544.351,15546.751],"read":[16494.41,16495.59],"copies":[[15545.271,15547.951],[15548.691,15551.531]],"next":17460.549,"schedule":[15699.142,15774.792],"prepare":[15902.052,16677.692]},{"n":7,"forward":[0,14703.753],"sample":[15454.029,15539.39],"post":[15543.11,15545.71],"read":[16504.15,16505.31],"copies":[[15544.211,15546.871],[15547.591,15550.291]],"next":17440.528,"schedule":[15702.143,15779.423],"prepare":[15908.003,16650.493]},{"n":8,"forward":[0,14706.614],"sample":[15448.449,15533.431],"post":[15537.051,15539.291],"read":[16503.47,16504.65],"copies":[[15537.951,15540.631],[15541.351,15544.211]],"next":18272.685,"schedule":[15694.425,15774.555],"prepare":[15901.885,17351.285]},{"n":9,"forward":[0,14870.758],"sample":[15611.672,15697.015],"post":[15700.554,15702.714],"read":[16669.854,16671.154],"copies":[[15701.494,15704.154],[15704.874,15707.754]],"next":17664.873,"schedule":[15858.81,15935.01],"prepare":[16062.87,16845.74]},{"n":10,"forward":[0,14735.375],"sample":[15472.43,15558.171],"post":[15561.671,15564.151],"read":[16512.23,16513.45],"copies":[[15562.871,15565.551],[15566.271,15568.951]],"next":17483.61,"schedule":[15714.117,15791.787],"prepare":[15918.667,16676.387]},{"n":11,"forward":[0,14729.674],"sample":[15468.909,15554.291],"post":[15558.171,15560.411],"read":[16513.67,16514.85],"copies":[[15559.071,15561.751],[15562.471,15565.311]],"next":17480.729,"schedule":[15710.547,15791.037],"prepare":[15918.387,16681.997]},{"n":12,"forward":[0,14758.715],"sample":[15499.71,15585.012],"post":[15588.591,15590.872],"read":[16537.63,16539.03],"copies":[[15589.732,15592.412],[15593.192,15595.872]],"next":17490.449,"schedule":[15736.308,15811.898],"prepare":[15941.338,16700.028]},{"n":13,"forward":[0,14769.495],"sample":[15514.47,15599.993],"post":[15603.612,15605.692],"read":[16563.511,16564.711],"copies":[[15604.512,15607.172],[15607.912,15610.752]],"next":17537.771,"schedule":[15754.139,15830.349],"prepare":[15956.519,16724.869]},{"n":14,"forward":[0,14739.655],"sample":[15482.469,15567.751],"post":[15571.311,15573.551],"read":[16520.33,16521.83],"copies":[[15572.511,15575.171],[15575.911,15578.731]],"next":17514.35,"schedule":[15723.008,15797.568],"prepare":[15923.678,16688.988]},{"n":15,"forward":[0,14725.634],"sample":[15473.009,15557.871],"post":[15561.671,15564.211],"read":[16511.71,16512.85],"copies":[[15562.671,15565.331],[15566.071,15568.911]],"next":17537.75,"schedule":[15708.968,15788.138],"prepare":[15914.198,16679.188]},{"n":16,"forward":[0,14752.694],"sample":[15489.25,15574.192],"post":[15577.831,15580.011],"read":[16526.41,16527.61],"copies":[[15579.051,15581.731],[15582.452,15585.252]],"next":17441.769,"schedule":[15732.528,15807.268],"prepare":[15933.898,16631.058]},{"n":17,"forward":[0,14748.534],"sample":[15494.289,15579.011],"post":[15582.551,15584.671],"read":[16529.57,16530.87],"copies":[[15583.491,15586.151],[15586.911,15589.751]],"next":17533.37,"schedule":[15730.769,15804.429],"prepare":[15933.259,16697.249]},{"n":18,"forward":[0,14747.195],"sample":[15494.67,15579.671],"post":[15583.631,15585.931],"read":[16537.05,16538.23],"copies":[[15584.811,15587.871],[15588.631,15591.451]],"next":17516.83,"schedule":[15730.159,15804.699],"prepare":[15937.689,16716.639]},{"n":19,"forward":[0,14737.855],"sample":[15479.409,15564.231],"post":[15567.891,15570.252],"read":[16521.11,16522.33],"copies":[[15568.791,15571.451],[15572.211,15575.051]],"next":17403.408,"schedule":[15725.349,15801.189],"prepare":[15929.219,16616.869]}],"reverse":{"bench":{"median":1116.216574},"rows":[{"n":2,"forward":[0,14854.377],"sample":[15602.752,15687.734],"post":[15691.274,15693.714],"read":[16760.815,16762.215],"copies":[[15692.474,15695.234],[15696.074,15698.714]],"next":17781.255,"schedule":[15866.279,15963.179],"prepare":[16117.269,16932.699]},{"n":3,"forward":[0,14759.035],"sample":[15509.29,15594.571],"post":[15598.292,15600.553],"read":[16586.292,16587.472],"copies":[[15599.472,15602.232],[15603.072,15605.752]],"next":17548.331,"schedule":[15757.824,15834.334],"prepare":[15967.194,16745.394]},{"n":4,"forward":[0,14723.774],"sample":[15472.389,15557.95],"post":[15561.631,15563.751],"read":[16550.211,16551.471],"copies":[[15562.851,15566.091],[15566.771,15569.551]],"next":17556.391,"schedule":[15720.433,15797.653],"prepare":[15928.563,16743.343]},{"n":5,"forward":[0,14765.035],"sample":[15513.83,15599.992],"post":[15603.792,15606.072],"read":[16596.291,16597.611],"copies":[[15604.952,15607.732],[15608.552,15611.212]],"next":17546.53,"schedule":[15766.152,15842.222],"prepare":[15974.702,16749.732]},{"n":6,"forward":[0,14728.834],"sample":[15472.47,15557.972],"post":[15561.531,15563.791],"read":[16545.771,16547.031],"copies":[[15562.731,15565.491],[15566.331,15569.011]],"next":17475.09,"schedule":[15719.222,15795.492],"prepare":[15935.172,16675.312]},{"n":7,"forward":[0,14758.695],"sample":[15507.369,15593.111],"post":[15596.711,15598.831],"read":[16592.551,16593.792],"copies":[[15597.891,15600.791],[15601.631,15604.451]],"next":17570.151,"schedule":[15751.752,15828.492],"prepare":[15964.672,16754.492]},{"n":8,"forward":[0,14780.335],"sample":[15526.25,15611.392],"post":[15615.032,15617.132],"read":[16647.352,16648.532],"copies":[[15616.232,15618.992],[15619.832,15622.492]],"next":17616.072,"schedule":[15790.771,15869.501],"prepare":[16004.791,16806.071]},{"n":9,"forward":[0,14808.255],"sample":[15552.13,15637.451],"post":[15641.012,15643.253],"read":[16620.572,16621.992],"copies":[[15642.192,15644.952],[15645.792,15648.452]],"next":17618.652,"schedule":[15792.789,15871.269],"prepare":[16006.219,16733.809]},{"n":10,"forward":[0,14714.034],"sample":[15456.968,15542.171],"post":[15545.79,15548.01],"read":[16518.39,16519.59],"copies":[[15546.95,15549.71],[15550.55,15553.33]],"next":17491.409,"schedule":[15700.927,15778.767],"prepare":[15909.007,16688.257]},{"n":11,"forward":[0,14745.915],"sample":[15498.51,15584.212],"post":[15587.992,15590.032],"read":[16553.671,16554.851],"copies":[[15589.172,15592.072],[15592.912,15595.732]],"next":17480.349,"schedule":[15739.448,15817.628],"prepare":[15949.908,16684.388]},{"n":12,"forward":[0,14718.694],"sample":[15469.789,15555.071],"post":[15558.751,15561.011],"read":[16533.971,16535.151],"copies":[[15559.971,15562.731],[15563.571,15566.251]],"next":17502.49,"schedule":[15710.629,15786.059],"prepare":[15916.019,16706.829]},{"n":13,"forward":[0,14742.675],"sample":[15490.63,15576.091],"post":[15579.751,15582.011],"read":[16561.791,16563.191],"copies":[[15580.951,15583.711],[15584.551,15587.351]],"next":17525.93,"schedule":[15736.189,15812.819],"prepare":[15947.159,16723.249]},{"n":14,"forward":[0,14737.074],"sample":[15482.17,15567.832],"post":[15571.491,15573.891],"read":[16545.691,16546.931],"copies":[[15572.711,15575.611],[15576.451,15579.251]],"next":17486.39,"schedule":[15722.259,15800.009],"prepare":[15936.279,16677.439]},{"n":15,"forward":[0,14744.334],"sample":[15494.049,15579.591],"post":[15583.131,15585.691],"read":[16554.11,16555.31],"copies":[[15584.351,15587.111],[15587.951,15590.631]],"next":17510.069,"schedule":[15732.809,15815.859],"prepare":[15946.559,16714.819]},{"n":16,"forward":[0,14690.493],"sample":[15436.089,15521.431],"post":[15525.031,15527.251],"read":[16627.153,16628.533],"copies":[[15526.231,15528.991],[15529.831,15532.631]],"next":17593.832,"schedule":[15735.16,15815.28],"prepare":[15955.23,16740.23]},{"n":17,"forward":[0,14790.075],"sample":[15538.77,15623.292],"post":[15627.172,15629.472],"read":[16589.411,16590.611],"copies":[[15628.352,15631.452],[15632.312,15635.132]],"next":17529.83,"schedule":[15779.588,15855.358],"prepare":[15985.058,16705.758]},{"n":18,"forward":[0,14741.035],"sample":[15488.39,15572.791],"post":[15576.371,15578.591],"read":[16529.71,16530.91],"copies":[[15577.531,15580.451],[15581.312,15584.112]],"next":17462.049,"schedule":[15721.478,15798.678],"prepare":[15930.678,16663.378]},{"n":19,"forward":[0,14721.594],"sample":[15470.949,15555.551],"post":[15559.311,15561.531],"read":[16511.57,16512.77],"copies":[[15560.491,15563.251],[15564.131,15566.812]],"next":17408.908,"schedule":[15706.189,15782.769],"prepare":[15912.319,16604.729]}]},"stats":{"schedule":76.97,"prepare":771.69,"forward":14745.125,"sample":85.342,"d2h":6.26,"blank":640.062,"until":1947.009,"cycle":17527.88,"lead":158.566},"ms":1116.052082},"async":{"bench":{"median":1005.904238},"rows":[{"n":2,"forward":[0,14867.437],"sample":[15617.572,15702.634],"post":[15706.074,15708.214],"read":[15727.054,15728.274],"copies":[[15707.274,15709.914],[15710.674,15720.495]],"next":15734.834,"schedule":[10087.356,10186.256],"prepare":[10329.706,11117.126]},{"n":3,"forward":[0,14468.67],"sample":[15214.464,15299.327],"post":[15302.886,15305.166],"read":[15323.787,15325.047],"copies":[[15303.726,15306.406],[15307.166,15309.766]],"next":15330.887,"schedule":[6092.902,6183.122],"prepare":[6313.492,7045.512]},{"n":4,"forward":[0,14438.689],"sample":[15188.863,15273.424],"post":[15277.005,15279.385],"read":[15298.825,15299.985],"copies":[[15278.185,15280.805],[15281.565,15284.205]],"next":15305.866,"schedule":[2678.385,2764.965],"prepare":[2921.225,3775.615]},{"n":5,"forward":[0,14462.189],"sample":[15211.043,15295.866],"post":[15299.345,15301.685],"read":[15320.906,15322.106],"copies":[[15300.225,15302.845],[15303.605,15306.205]],"next":15328.286,"schedule":[154.149,236.949],"prepare":[364.859,1084.709]},{"n":6,"forward":[0,14453.789],"sample":[15198.604,15283.325],"post":[15286.745,15289.025],"read":[15308.186,15309.446],"copies":[[15287.985,15290.605],[15291.345,15293.985]],"next":15315.866,"schedule":[160.233,241.543],"prepare":[366.293,1105.393]},{"n":7,"forward":[0,14428.348],"sample":[15174.763,15259.625],"post":[15263.085,15265.265],"read":[15284.185,15285.345],"copies":[[15264.225,15267.065],[15267.825,15275.865]],"next":15291.505,"schedule":[158.717,240.737],"prepare":[366.707,1090.287]},{"n":8,"forward":[0,14426.529],"sample":[15174.464,15259.245],"post":[15262.745,15265.085],"read":[15284.146,15285.286],"copies":[[15263.925,15266.585],[15267.345,15269.945]],"next":15291.026,"schedule":[155.212,236.652],"prepare":[364.482,1086.682]},{"n":9,"forward":[0,14457.149],"sample":[15206.364,15291.105],"post":[15294.625,15296.905],"read":[15318.586,15319.826],"copies":[[15295.785,15298.425],[15299.186,15301.826]],"next":15325.966,"schedule":[148.436,228.686],"prepare":[356.936,1081.566]},{"n":10,"forward":[0,14436.788],"sample":[15184.343,15269.005],"post":[15272.425,15274.845],"read":[15293.766,15295.006],"copies":[[15273.605,15276.245],[15277.005,15279.605]],"next":15301.126,"schedule":[143.89,229.8],"prepare":[354.64,1071.06]},{"n":11,"forward":[0,14431.669],"sample":[15184.043,15268.825],"post":[15272.405,15274.665],"read":[15293.645,15294.865],"copies":[[15273.545,15276.185],[15276.945,15279.746]],"next":15300.666,"schedule":[152.344,233.574],"prepare":[364.124,1099.234]},{"n":12,"forward":[0,14439.347],"sample":[15185.363,15270.285],"post":[15273.845,15276.345],"read":[15295.365,15296.605],"copies":[[15275.025,15277.685],[15278.445,15281.125]],"next":15302.945,"schedule":[146.878,227.378],"prepare":[352.098,1073.348]},{"n":13,"forward":[0,14439.369],"sample":[15183.984,15268.766],"post":[15272.165,15274.425],"read":[15293.806,15295.046],"copies":[[15273.325,15275.965],[15276.726,15279.326]],"next":15300.926,"schedule":[192.523,309.103],"prepare":[487.363,1377.143]},{"n":14,"forward":[0,14432.588],"sample":[15179.543,15265.484],"post":[15268.945,15271.026],"read":[15289.805,15291.025],"copies":[[15270.165,15272.825],[15273.585,15276.245]],"next":15297.426,"schedule":[151.087,234.997],"prepare":[375.517,1180.507]},{"n":15,"forward":[0,14450.208],"sample":[15198.363,15283.204],"post":[15286.745,15288.845],"read":[15307.905,15309.045],"copies":[[15287.885,15291.145],[15291.905,15294.565]],"next":15315.486,"schedule":[153.161,236.981],"prepare":[376.021,1173.241]},{"n":16,"forward":[0,14438.648],"sample":[15184.643,15269.165],"post":[15272.745,15274.865],"read":[15293.685,15294.985],"copies":[[15273.905,15276.565],[15277.325,15279.985]],"next":15300.905,"schedule":[151.785,239.695],"prepare":[380.805,1162.575]},{"n":17,"forward":[0,14466.43],"sample":[15212.044,15296.226],"post":[15299.806,15302.227],"read":[15321.226,15322.506],"copies":[[15300.986,15303.667],[15304.446,15307.886]],"next":15328.327,"schedule":[143.04,225.52],"prepare":[370.5,1177.74]},{"n":18,"forward":[0,14458.908],"sample":[15211.504,15295.585],"post":[15299.165,15301.445],"read":[15320.686,15321.906],"copies":[[15300.285,15302.945],[15303.705,15306.285]],"next":15328.146,"schedule":[181.463,279.943],"prepare":[433.113,1247.873]},{"n":19,"forward":[0,14462.009],"sample":[15209.044,15293.226],"post":[15296.885,15299.166],"read":[15317.946,15319.166],"copies":[[15298.046,15300.706],[15301.446,15304.246]],"next":15325.386,"schedule":[147.387,230.017],"prepare":[369.317,1168.617]}],"reverse":{"bench":{"median":1005.4192039999999},"rows":[{"n":2,"forward":[0,14956.858],"sample":[15700.414,15785.396],"post":[15788.976,15791.136],"read":[15808.836,15810.036],"copies":[[15790.176,15792.796],[15793.516,15798.876]],"next":15816.136,"schedule":[9926.137,10019.557],"prepare":[10178.837,10989.437]},{"n":3,"forward":[0,14453.129],"sample":[15200.944,15286.305],"post":[15289.986,15292.406],"read":[15309.886,15311.066],"copies":[[15291.186,15293.846],[15294.566,15297.566]],"next":15317.206,"schedule":[5853.341,5949.631],"prepare":[6091.991,6885.411]},{"n":4,"forward":[0,14433.849],"sample":[15177.843,15262.785],"post":[15266.485,15268.865],"read":[15286.986,15288.206],"copies":[[15267.685,15270.345],[15271.065,15273.725]],"next":15294.286,"schedule":[2022.615,2108.005],"prepare":[2263.615,3160.045]},{"n":5,"forward":[0,14463.168],"sample":[15205.984,15291.026],"post":[15294.705,15296.985],"read":[15315.526,15316.766],"copies":[[15295.865,15298.525],[15299.245,15302.045]],"next":15322.606,"schedule":[159.479,245.369],"prepare":[388.379,1163.049]},{"n":6,"forward":[0,14431.388],"sample":[15171.803,15256.704],"post":[15260.345,15262.565],"read":[15280.245,15281.465],"copies":[[15261.585,15264.225],[15264.945,15267.965]],"next":15287.625,"schedule":[165.103,252.733],"prepare":[396.793,1192.023]},{"n":7,"forward":[0,14457.769],"sample":[15205.924,15291.965],"post":[15295.646,15297.886],"read":[15315.626,15316.806],"copies":[[15296.846,15299.666],[15300.406,15308.686]],"next":15323.126,"schedule":[199.698,287.468],"prepare":[432.008,1260.828]},{"n":8,"forward":[0,14461.269],"sample":[15200.224,15285.285],"post":[15288.826,15291.146],"read":[15309.166,15310.366],"copies":[[15290.006,15292.686],[15293.406,15296.006]],"next":15316.366,"schedule":[173.152,256.232],"prepare":[394.892,1148.502]},{"n":9,"forward":[0,14445.41],"sample":[15187.604,15272.806],"post":[15276.386,15278.606],"read":[15297.126,15298.446],"copies":[[15277.566,15280.226],[15280.946,15283.606]],"next":15304.326,"schedule":[170.316,256.376],"prepare":[394.236,1173.596]},{"n":10,"forward":[0,14428.948],"sample":[15174.503,15259.686],"post":[15263.425,15265.625],"read":[15283.326,15284.526],"copies":[[15264.625,15267.285],[15268.005,15270.625]],"next":15290.726,"schedule":[162.21,246.52],"prepare":[385.84,1166.52]},{"n":11,"forward":[0,14439.148],"sample":[15177.683,15262.864],"post":[15266.485,15268.845],"read":[15286.745,15288.005],"copies":[[15267.665,15270.305],[15271.045,15273.845]],"next":15293.805,"schedule":[168.214,257.604],"prepare":[398.994,1173.244]},{"n":12,"forward":[0,14448.669],"sample":[15190.724,15275.926],"post":[15279.566,15281.706],"read":[15299.706,15300.906],"copies":[[15280.766,15283.426],[15284.166,15290.106]],"next":15307.386,"schedule":[158.609,249.339],"prepare":[389.029,1170.199]},{"n":13,"forward":[0,14448.829],"sample":[15189.984,15274.706],"post":[15278.325,15280.465],"read":[15298.726,15299.926],"copies":[[15279.525,15282.186],[15282.906,15285.566]],"next":15305.946,"schedule":[150.363,233.883],"prepare":[378.123,1181.863]},{"n":14,"forward":[0,14442.428],"sample":[15181.423,15266.704],"post":[15270.285,15272.585],"read":[15290.605,15291.845],"copies":[[15271.505,15274.165],[15274.905,15277.585]],"next":15298.266,"schedule":[150.297,235.337],"prepare":[376.547,1139.667]},{"n":15,"forward":[0,14431.148],"sample":[15172.423,15257.485],"post":[15261.085,15263.225],"read":[15281.305,15282.525],"copies":[[15262.285,15265.085],[15265.825,15268.725]],"next":15288.425,"schedule":[147.951,232.061],"prepare":[367.581,1137.101]},{"n":16,"forward":[0,14465.29],"sample":[15201.244,15286.146],"post":[15289.966,15292.246],"read":[15310.326,15311.486],"copies":[[15291.186,15293.846],[15294.566,15297.186]],"next":15317.346,"schedule":[152.726,235.816],"prepare":[373.816,1101.066]},{"n":17,"forward":[0,14442.129],"sample":[15178.663,15262.806],"post":[15266.485,15268.545],"read":[15287.266,15288.546],"copies":[[15267.705,15270.425],[15271.185,15279.045]],"next":15294.526,"schedule":[144.41,227.92],"prepare":[363.86,1119.56]},{"n":18,"forward":[0,14480.249],"sample":[15226.804,15311.185],"post":[15314.846,15317.286],"read":[15335.286,15336.506],"copies":[[15316.046,15318.706],[15319.466,15322.086]],"next":15342.646,"schedule":[152.844,235.304],"prepare":[379.374,1143.504]},{"n":19,"forward":[0,14453.849],"sample":[15198.664,15283.385],"post":[15287.106,15289.346],"read":[15307.746,15308.926],"copies":[[15288.266,15290.946],[15291.706,15294.486]],"next":15314.906,"schedule":[147.328,230.078],"prepare":[366.988,1108.528]}]},"stats":{"schedule":84.21,"prepare":777.015,"forward":14448.749,"sample":84.862,"d2h":6.08,"blank":0.8,"until":31.65,"cycle":15306.666,"lead":-15115.402},"ms":1005.8140125}};
+let scaleMode=0;
+const pickSample=byId('trace-pick');
+const groups=['sync','async'];
+const collect=k=>[...profiling[k].rows,...profiling[k].reverse.rows];
+collect('sync').forEach(({n},i)=>{const o=document.createElement('option');o.textContent=(i<18?'A':'B')+' · '+n+' → '+(n+1);o.value=i;pickSample.append(o)});
+pickSample.value='8';
+const asMs=(x,d=3)=>(x/1000).toFixed(d);
+function summaryLab(){
+ const a=profiling.sync,b=profiling.async,rd=(100-100*b.ms/a.ms).toFixed(1);
+ byId('exp-lead').innerHTML='Ascend A3 单卡实测。生成 64 个 token，同步用 <b>'+a.ms.toFixed(1)+' 毫秒</b>，异步用 <b>'+b.ms.toFixed(1)+' 毫秒</b>，请求耗时中位数降低 <b>'+rd+'%</b>。';
+ let rows=[['schedule','CPU 调度 · schedule()'],['prepare','CPU 准备输入 · prepare_inputs()'],['forward','NPU 前向图执行'],['sample','NPU 采样的两个内核'],['d2h','输出回传 · 两次复制的跨度'],['until','采样结束到下轮前向开始'],['blank','交接期间最长的无内核、无 DMA 记录区间'],['cycle','相邻两轮前向起点之差']];
+ byId('metrics').innerHTML='<div class="met-grid"><table><thead><tr><th>每组 36 对相邻解码的中位数</th><th>同步 / μs</th><th>异步 / μs</th></tr></thead><tbody>'+rows.map(([k,l])=>'<tr><td>'+l+'</td><td>'+a.stats[k].toFixed(2)+'</td><td>'+b.stats[k].toFixed(2)+'</td></tr>').join('')+'</tbody></table><div><b>为什么能省时间？</b><p>两边的调度本身都只花约 80 微秒。异步组 36 次调度都在前一轮前向期间完成，同步组 36 次都等到采样结束后才开始。提前做的工作还包括准备输入和提交计算。</p><b>为什么收益和示意图不同？</b><p>模型计算、准备输入、提交任务与回传的开销都可能变化，重叠也可能不完全。请求总耗时包含首次处理输入和收尾。不能把两个阶段的中位数相加来预测总耗时。</p></div></div>'+
+ '<p><b>请求计时</b>　2026-12-13，Ascend A3 的 1 个逻辑设备，Meta-Llama-3.1-8B-Instruct，TP=1，单进程离线调用，7 个输入 token，输出 64 个，贪心采样，忽略结束标记，关闭前缀缓存、投机解码和文本解码。提示词为 The capital city of China is，和教学用的汉字例子分开。每次进程启动后先预热 2 次，关掉性能采集，分别测 9 次 generate()，测量边界做设备同步。</p>'+
+ '<p>A 组同步 → 异步，分别为 '+a.bench.median.toFixed(2)+' 和 '+b.bench.median.toFixed(2)+' 毫秒。B 组反过来跑，异步 → 同步，分别为 '+b.reverse.bench.median.toFixed(2)+' 和 '+a.reverse.bench.median.toFixed(2)+' 毫秒。上方取每种模式合并后 18 次的中位数。36 份输出 token 序列的 SHA-256 一致。单请求、单模型的结果不代表并发吞吐或其他配置。</p>'+
+ '<p><b>轨迹分析</b>　每次正式计时后，另跑一次 20 个输出 token 的请求。torch_npu Profiler Level0 记录 CPU 函数和设备事件。切掉第 1 轮提示词处理，剩余 19 轮解码，形成 18 对相邻解码。每组两次，共 36 对。图中白字时间是单次样本，表格显示中位数。CPU 区间用 record_function，NPU 前向用 MODEL_EXECUTE 起点至 MODEL_WAIT_COMPLETE 终点，采样用 _categorical_prepare_mass_kernel 到 _categorical_sample_kernel。回传按输出流上两次 MEMCPY_ASYNC 和源码识别，计首个起点到末个终点。拷贝方向由源码推断。</p>'+
+ '<p>最长空隙只统计 _post_update_kernel 结束到下轮前向之间所有已记录流上最长一段没有 KERNEL 或 DMA 的时间。它不能说明整颗芯片的利用率。采集有额外开销，性能百分比只使用关闭采集的测量。</p>'+
+ '<p><b>版本与日志</b>　'+external(coreFile+'#L713-L847','vLLM 0.34.0 · 62d4bc3c')+'　'+external(ascendRoot+'#L1172-L1185','Ascend · c8832bff')+'　'+external(tagRoot+'vllm/v1/worker/gpu/async_utils.py#L143-L179','回传实现')+'。torch 2.10.0，torch_npu 2.10.0.post7。同步为 BalanceScheduler / step，异步为 AsyncScheduler / step_with_batch_queue。各进程均跳过自动 CPU 绑核，结束清理进程组时报 Invalid process group specified，退出码均为 0。首轮采集有停止时序警告，复测显式指定采集周期。四份轨迹均核对了 20 次采样、19 次前向图执行及 40 次回传复制。</p>';
+}
+const timeModes=['full-trace','zoom-trace','detail-trace'];
+function plotTrace(){
+ const k=Number(pickSample.value),zoom=scaleMode>0,ms=scaleMode===2?50:zoom?3000:20000;
+ timeModes.forEach((v,i)=>byId(v).setAttribute('aria-pressed',String(scaleMode===i)));
+ byId('trace-title').textContent=zoom?'以本轮采样结束为零点':'以本轮前向开始为零点';
+ const axis=scaleMode===2?[0,10,20,30,40,50]:zoom?[0,1,2,3]:[0,5,10,15,20];
+ const chart=byId('real-bands');
+ const one=(key)=>{
+  const r=collect(key)[k],t0=zoom?r.sample[1]:0;
+  function band(pair,cls,title){
+   const x=Math.max(pair[0]-t0,0),end=Math.min(ms,pair[1]-t0);
+   if(end<=x)return '';
+   return '<i class="r-piece '+cls+'" style="left:'+x/ms*100+'%;width:'+(end-x)/ms*100+'%" title="'+title+' · '+(pair[1]-pair[0]).toFixed(2)+' μs">'+((end-x)/ms>.22?title:'')+'</i>';
+  }
+  function row(label,html){return '<div class="r-track"><b>'+label+'</b><div class="r-rail">'+html+'</div></div>'}
+  const text=zoom?(key==='async'?'调度、输入准备已完成':(scaleMode===2?'尚未开始调度':'调度与输入准备')):'调度与输入准备';
+  let header='<div class="r-hd"><strong>'+(key==='sync'?'同步调度':'异步调度')+'</strong><span>交接 '+asMs(r.next-r.sample[1])+' ms</span></div>';
+  let work=band(r.schedule,'plan','调度')+band(r.prepare,'plan','准备输入');
+  const badge=zoom&&scaleMode===1&&key==='sync'?(r.prepare[1]-t0>1310?'before-prepare':'near'):key==='async'?(r.prepare[1]>1800&&!zoom?'near':'left-end'):'right-end';
+  let host=scaleMode===2?row('回传',r.copies.map((p)=>band(p,'copy','回传')).join('')):row('CPU',work+'<em class="'+badge+'">'+text+'</em>');
+  let npu=band(r.forward,'calc','本轮前向')+band([r.forward[1],r.sample[1]],'sampling','算分与采样')+band([r.sample[1],r.next],'pause','交接')+band([r.next,r.next+12000],'calc','下轮前向');
+  if(scaleMode===2)npu+=band(r.post,'stored','写入编号')+band(r.read,'loaded','读取编号');
+  return header+host+row('NPU',npu);
+ };
+ chart.innerHTML=groups.map(one).join('')+'<div class="r-track tick-r"><b>'+(scaleMode===2?'μs':'ms')+'</b><div>'+axis.map(n=>'<span>'+n+'</span>').join('')+'</div></div>';
+ let r=collect('async')[k],s=collect('sync')[k],delta=(x)=>x-r.sample[1];
+ byId('trace-key').textContent=['紫色为下一轮调度和输入准备，深绿色为算分与采样。','横轴 3 毫秒。同步组的 CPU 还在准备下一轮。','蓝色为回传，紫色为写入编号，深绿为读取。'][scaleMode];
+ byId('exp-explain').innerHTML=[
+ '<strong>看同一轮的紫色块。</strong>同步组第 '+asMs(s.schedule[0])+' 毫秒开始调度，NPU 已采样完。异步组第 '+asMs(r.schedule[0])+' 毫秒就开始调度，此时 NPU 还在做本轮前向。',
+ '<strong>两边都从选出实际编号开始计时。</strong>同步组还要等 '+asMs(s.next-s.sample[1])+' 毫秒才启动下一轮前向。异步组只隔 '+(r.next-r.sample[1]).toFixed(1)+' 微秒。1 毫秒等于 1000 微秒。',
+ '<strong>异步仍然要用真实编号。</strong>从采样结束算起，NPU 在第 '+delta(r.post[1]).toFixed(1)+' 微秒写完状态，第 '+delta(r.read[0]).toFixed(1)+' 微秒开始读入下一轮，第 '+delta(r.next).toFixed(1)+' 微秒开始前向。回传也在进行。'
+ ][scaleMode];
+}
+pickSample.onchange=plotTrace;
+timeModes.forEach((name,i)=>byId(name).onclick=()=>{scaleMode=i;plotTrace()});
+summaryLab();plotTrace();
+
+window.showIntroStory=showStory;
+showStory();
+
+const readyCharts={"CPU-NPU": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDQwIDkwNiIgd2lkdGg9IjE0NDAiIGhlaWdodD0iOTA2IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+PHRpdGxlIGlkPSJ0aXRsZSI+5byC5q2l6LCD5bqm5oCO5qC35YeP5bCRIE5QVSDnmoTnrYnlvoXvvJ88L3RpdGxlPjxkZXNjIGlkPSJkZXNjIj7lkIzkuIDmnaHor7fmsYLvvIzlkIzmraXlhYjnrYnnu5Pmnpzlho3mjpLnrKzkuozova7vvIzlvILmraXlhYjmjpLnrKzkuozova7vvIzku43opoHnrYnnnJ/lrp7nvJblj7fmiY3og73orqHnrpfjgII8L2Rlc2M+PHJlY3Qgd2lkdGg9IjE0NDAiIGhlaWdodD0iOTA2IiBmaWxsPSIjZjdmYWY5Ii8+PGcgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBZYUhlaSwgTWljcm9zb2Z0IFlhSGVpIFVJLCBQaW5nRmFuZyBTQywgTm90byBTYW5zIENKSyBTQywgc2Fucy1zZXJpZiI+PHRleHQgeD0iNTgiIHk9IjQ5IiBmaWxsPSIjMDU3MDU4IiBmb250LXNpemU9IjIzIiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPnZMTE0gICAgLyAgICDlvILmraXosIPluqYgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC90ZXh0Pjx0ZXh0IHg9IjEzODIiIHk9IjQ5IiBmaWxsPSIjNDg2NDZhIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0iZW5kIj7ljp/nkIbnpLrmhI8gICAgwrcgICAg5Y2V6K+35rGCICAgIC8gICAg5pmu6YCa55Sf5oiQPC90ZXh0Pjx0ZXh0IHg9IjU2IiB5PSIxMTUiIGZpbGw9IiMxMjM4M2QiIGZvbnQtc2l6ZT0iNDgiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+4oCc5YyX4oCd6L+Y5rKh566X5Ye65p2l77yMQ1BVIOWwseiDveaOkuS4i+S4gOi9ruWQl++8nzwvdGV4dD48dGV4dCB4PSI2MCIgeT0iMTY0IiBmaWxsPSIjNDg2NDZhIiBmb250LXNpemU9IjI2IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuWBh+iuvuaooeWei+avj+i9ruWGmeS4gOS4quWtl+OAguesrOS4gOi9ruWGmeWHuuKAnOWMl+KAne+8jOesrOS6jOi9rueUqOKAnOWMl+KAneaOpeedgOWGmeKAnOS6rOKAneOAgjwvdGV4dD48cmVjdCB4PSI1NCIgeT0iMTk2IiB3aWR0aD0iMTMzMiIgaGVpZ2h0PSI1NjQiIHJ4PSIyMiIgZmlsbD0iIzBiMzAzOCIvPjx0ZXh0IHg9Ijg5IiB5PSIyNDUiIGZpbGw9IndoaXRlIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuKRoCAg5ZCM5q2l6LCD5bqmPC90ZXh0Pjx0ZXh0IHg9IjM2NSIgeT0iMjQ1IiBmaWxsPSIjYzJkOGRiIiBmb250LXNpemU9IjIzIiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPkNQVSDlhYjmlLbliLDigJzljJfigJ3vvIzlho3lronmjpLnrKzkuozova48L3RleHQ+PHRleHQgeD0iMTMyMCIgeT0iMjQ1IiBmaWxsPSIjZmZlMmI3IiBmb250LXNpemU9IjI2IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0iZW5kIj4xMCDmr6vnp5I8L3RleHQ+PHBhdGggZD0iTTIwMCAyNjkgTDIwMCA0MTMiIHN0cm9rZT0iIzMxNTU1ZCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48dGV4dCB4PSIyMDAiIHk9IjQzOCIgZmlsbD0iI2MyZDhkYiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MDwvdGV4dD48cGF0aCBkPSJNMzEyIDI2OSBMMzEyIDQxMyIgc3Ryb2tlPSIjMzE1NTVkIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IiIvPjxwYXRoIGQ9Ik00MjQgMjY5IEw0MjQgNDEzIiBzdHJva2U9IiMzMTU1NWQiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHRleHQgeD0iNDI0IiB5PSI0MzgiIGZpbGw9IiNjMmQ4ZGIiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjI8L3RleHQ+PHBhdGggZD0iTTUzNiAyNjkgTDUzNiA0MTMiIHN0cm9rZT0iIzMxNTU1ZCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48cGF0aCBkPSJNNjQ4IDI2OSBMNjQ4IDQxMyIgc3Ryb2tlPSIjMzE1NTVkIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IiIvPjx0ZXh0IHg9IjY0OCIgeT0iNDM4IiBmaWxsPSIjYzJkOGRiIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj40PC90ZXh0PjxwYXRoIGQ9Ik03NjAgMjY5IEw3NjAgNDEzIiBzdHJva2U9IiMzMTU1NWQiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHBhdGggZD0iTTg3MiAyNjkgTDg3MiA0MTMiIHN0cm9rZT0iIzMxNTU1ZCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48dGV4dCB4PSI4NzIiIHk9IjQzOCIgZmlsbD0iI2MyZDhkYiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NjwvdGV4dD48cGF0aCBkPSJNOTg0IDI2OSBMOTg0IDQxMyIgc3Ryb2tlPSIjMzE1NTVkIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IiIvPjxwYXRoIGQ9Ik0xMDk2IDI2OSBMMTA5NiA0MTMiIHN0cm9rZT0iIzMxNTU1ZCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48dGV4dCB4PSIxMDk2IiB5PSI0MzgiIGZpbGw9IiNjMmQ4ZGIiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjg8L3RleHQ+PHBhdGggZD0iTTEyMDggMjY5IEwxMjA4IDQxMyIgc3Ryb2tlPSIjMzE1NTVkIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IiIvPjxwYXRoIGQ9Ik0xMzIwIDI2OSBMMTMyMCA0MTMiIHN0cm9rZT0iIzMxNTU1ZCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48dGV4dCB4PSIxMzIwIiB5PSI0MzgiIGZpbGw9IiNjMmQ4ZGIiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjEwPC90ZXh0Pjx0ZXh0IHg9Ijg5IiB5PSIzMDgiIGZpbGw9IiNkOWQ0ZmYiIGZvbnQtc2l6ZT0iMjUiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+Q1BVPC90ZXh0Pjx0ZXh0IHg9Ijg5IiB5PSIzODAiIGZpbGw9IiM5M2ViY2IiIGZvbnQtc2l6ZT0iMjUiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+TlBVPC90ZXh0Pjx0ZXh0IHg9Ijg5IiB5PSI0MzgiIGZpbGw9IiNiZGQ0ZGEiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+5q+r56eSPC90ZXh0PjxyZWN0IHg9IjIwMSIgeT0iMjcwIiB3aWR0aD0iNDQ2IiBoZWlnaHQ9IjU4IiByeD0iOCIgZmlsbD0iIzI1NDg1MiIvPjx0ZXh0IHg9IjQyNCIgeT0iMzA4IiBmaWxsPSIjZDNlNGU2IiBmb250LXNpemU9IjI0IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7nrYnigJzljJfigJ3lm57mnaU8L3RleHQ+PHJlY3QgeD0iNjQ5IiB5PSIyNzAiIHdpZHRoPSIyMjIiIGhlaWdodD0iNTgiIHJ4PSI4IiBmaWxsPSIjZDlkNGZmIi8+PHRleHQgeD0iNzYwIiB5PSIzMDgiIGZpbGw9IiMxMjM4M2QiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuaOkuesrOS6jOi9rjwvdGV4dD48cmVjdCB4PSIyMDEiIHk9IjM0MiIgd2lkdGg9IjQ0NiIgaGVpZ2h0PSI1OCIgcng9IjgiIGZpbGw9IiM5M2ViY2IiLz48dGV4dCB4PSI0MjQiIHk9IjM4MCIgZmlsbD0iIzEyMzgzZCIgZm9udC1zaXplPSIyNCIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+566X5Ye64oCc5YyX4oCdPC90ZXh0PjxyZWN0IHg9IjY0OSIgeT0iMzQyIiB3aWR0aD0iMjIyIiBoZWlnaHQ9IjU4IiByeD0iOCIgZmlsbD0iI2ZmY2M4ZiIvPjx0ZXh0IHg9Ijc2MCIgeT0iMzgwIiBmaWxsPSIjNjAzNzBlIiBmb250LXNpemU9IjI0IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7ikaEgIOetieS7u+WKoTwvdGV4dD48cmVjdCB4PSI4NzMiIHk9IjM0MiIgd2lkdGg9IjQ0NiIgaGVpZ2h0PSI1OCIgcng9IjgiIGZpbGw9IiM5M2ViY2IiLz48dGV4dCB4PSIxMDk2IiB5PSIzODAiIGZpbGw9IiMxMjM4M2QiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPueUqOKAnOWMl+KAneeul+KAnOS6rOKAnTwvdGV4dD48cGF0aCBkPSJNODkgNDY5IEwxMzQ2IDQ2OSIgc3Ryb2tlPSIjNDI2MTY5IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IiIvPjx0ZXh0IHg9Ijg5IiB5PSI1MTYiIGZpbGw9IndoaXRlIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuKRoiAg5byC5q2l6LCD5bqmPC90ZXh0Pjx0ZXh0IHg9IjM2NSIgeT0iNTE2IiBmaWxsPSIjYzJkOGRiIiBmb250LXNpemU9IjIzIiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuWFiOeVmeS4gOS4qui+k+WFpeS9jee9ru+8jOetieKAnOWMl+KAneWHuuadpeWwseiDveaOpeedgOeulzwvdGV4dD48dGV4dCB4PSIxMzIwIiB5PSI1MTYiIGZpbGw9IiM5M2ViY2IiIGZvbnQtc2l6ZT0iMjYiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJlbmQiPjgg5q+r56eSPC90ZXh0PjxwYXRoIGQ9Ik0yMDAgNTQwIEwyMDAgNjg0IiBzdHJva2U9IiMzMTU1NWQiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHRleHQgeD0iMjAwIiB5PSI3MDkiIGZpbGw9IiNjMmQ4ZGIiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjA8L3RleHQ+PHBhdGggZD0iTTMxMiA1NDAgTDMxMiA2ODQiIHN0cm9rZT0iIzMxNTU1ZCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48cGF0aCBkPSJNNDI0IDU0MCBMNDI0IDY4NCIgc3Ryb2tlPSIjMzE1NTVkIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IiIvPjx0ZXh0IHg9IjQyNCIgeT0iNzA5IiBmaWxsPSIjYzJkOGRiIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4yPC90ZXh0PjxwYXRoIGQ9Ik01MzYgNTQwIEw1MzYgNjg0IiBzdHJva2U9IiMzMTU1NWQiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHBhdGggZD0iTTY0OCA1NDAgTDY0OCA2ODQiIHN0cm9rZT0iIzMxNTU1ZCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48dGV4dCB4PSI2NDgiIHk9IjcwOSIgZmlsbD0iI2MyZDhkYiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NDwvdGV4dD48cGF0aCBkPSJNNzYwIDU0MCBMNzYwIDY4NCIgc3Ryb2tlPSIjMzE1NTVkIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IiIvPjxwYXRoIGQ9Ik04NzIgNTQwIEw4NzIgNjg0IiBzdHJva2U9IiMzMTU1NWQiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHRleHQgeD0iODcyIiB5PSI3MDkiIGZpbGw9IiNjMmQ4ZGIiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjY8L3RleHQ+PHBhdGggZD0iTTk4NCA1NDAgTDk4NCA2ODQiIHN0cm9rZT0iIzMxNTU1ZCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48cGF0aCBkPSJNMTA5NiA1NDAgTDEwOTYgNjg0IiBzdHJva2U9IiMzMTU1NWQiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHRleHQgeD0iMTA5NiIgeT0iNzA5IiBmaWxsPSIjYzJkOGRiIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj44PC90ZXh0PjxwYXRoIGQ9Ik0xMjA4IDU0MCBMMTIwOCA2ODQiIHN0cm9rZT0iIzMxNTU1ZCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48cGF0aCBkPSJNMTMyMCA1NDAgTDEzMjAgNjg0IiBzdHJva2U9IiMzMTU1NWQiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHRleHQgeD0iMTMyMCIgeT0iNzA5IiBmaWxsPSIjYzJkOGRiIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xMDwvdGV4dD48dGV4dCB4PSI4OSIgeT0iNTc5IiBmaWxsPSIjZDlkNGZmIiBmb250LXNpemU9IjI1IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPkNQVTwvdGV4dD48dGV4dCB4PSI4OSIgeT0iNjUxIiBmaWxsPSIjOTNlYmNiIiBmb250LXNpemU9IjI1IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPk5QVTwvdGV4dD48dGV4dCB4PSI4OSIgeT0iNzA5IiBmaWxsPSIjYmRkNGRhIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuavq+enkjwvdGV4dD48cmVjdCB4PSIyMDEiIHk9IjU0MSIgd2lkdGg9IjExMCIgaGVpZ2h0PSI1OCIgcng9IjgiIGZpbGw9IiMyNTQ4NTIiLz48dGV4dCB4PSIyNTYiIHk9IjU3OSIgZmlsbD0iI2QzZTRlNiIgZm9udC1zaXplPSIyNCIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+PC90ZXh0PjxyZWN0IHg9IjMxMyIgeT0iNTQxIiB3aWR0aD0iMjIyIiBoZWlnaHQ9IjU4IiByeD0iOCIgZmlsbD0iI2Q5ZDRmZiIvPjx0ZXh0IHg9IjQyNCIgeT0iNTc5IiBmaWxsPSIjMTIzODNkIiBmb250LXNpemU9IjI0IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7mjpLnrKzkuozova48L3RleHQ+PHJlY3QgeD0iMjAxIiB5PSI2MTMiIHdpZHRoPSI0NDYiIGhlaWdodD0iNTgiIHJ4PSI4IiBmaWxsPSIjOTNlYmNiIi8+PHRleHQgeD0iNDI0IiB5PSI2NTEiIGZpbGw9IiMxMjM4M2QiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPueul+WHuuKAnOWMl+KAnTwvdGV4dD48cmVjdCB4PSI2NDkiIHk9IjYxMyIgd2lkdGg9IjQ0NiIgaGVpZ2h0PSI1OCIgcng9IjgiIGZpbGw9IiM5M2ViY2IiLz48dGV4dCB4PSI4NzIiIHk9IjY1MSIgZmlsbD0iIzEyMzgzZCIgZm9udC1zaXplPSIyNCIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+55So4oCc5YyX4oCd566X4oCc5Lqs4oCdPC90ZXh0Pjx0ZXh0IHg9IjY3MSIgeT0iNTc5IiBmaWxsPSIjYzRkYWRkIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuS7jeS8muWbnuaUtue7k+aenOOAgeajgOafpeaYr+WQpue7k+adnzwvdGV4dD48cGF0aCBkPSJNNjQ4IDUzMSBMNjQ4IDY4NCIgc3Ryb2tlPSIjZmNkZGFhIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjUsNCIvPjxwYXRoIGQ9Ik0xMDk2IDY0MSBMMTMyMCA2NDEiIHN0cm9rZT0iI2ZmY2M4ZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSI2LDUiLz48dGV4dCB4PSIxMjA4IiB5PSI2MzAiIGZpbGw9IiNmZmNjOGYiIGZvbnQtc2l6ZT0iMjEiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuaPkOWJjSAyIOavq+enkjwvdGV4dD48dGV4dCB4PSI2MCIgeT0iODE1IiBmaWxsPSIjMTIzODNkIiBmb250LXNpemU9IjI5IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuiDveaPkOWJjeeahOaYr+WuieaOkuS7u+WKoeOAguesrOS6jOi9ruecn+ato+iuoeeul+aXtu+8jE5QVSDku43opoHor7vliLDnrKzkuIDova7nlJ/miJDnmoTigJzljJfigJ3jgII8L3RleHQ+PHRleHQgeD0iNjAiIHk9Ijg2MyIgZmlsbD0iIzQ4NjQ2YSIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij7lm77kuK3lgYforr7mr4/ova7orqHnrpcgNCDmr6vnp5LvvIzmjpLku7vliqEgMiDmr6vnp5LkuJTlj6/lrozlhajph43lj6DjgILnnIHnlaXkvKDovpPnrYnlvIDplIDvvIzlrp7pmYXogJfml7bop4HnnJ/mnLrlm77jgII8L3RleHQ+PC9nPjwvc3ZnPg==", "Ascend-Trace": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDQwIDk4MiIgd2lkdGg9IjE0NDAiIGhlaWdodD0iOTgyIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+PHRpdGxlIGlkPSJ0aXRsZSI+55yf5py65LiK77yMQ1BVIOaOkuS4i+S4gOi9rueahOaXtuWIuzwvdGl0bGU+PGRlc2MgaWQ9ImRlc2MiPuWQjOS4gOivt+axgueahOesrOWNgeasoei+k+WHuuWIsOesrOWNgeS4gOasoei+k+WHuuOAguWQjOatpeaXtu+8jENQVSDlnKjnrKzljYHmrKHph4fmoLfkuYvlkI7miY3osIPluqbkuIvkuIDmraXjgILlvIDlkK/lvILmraXlkI7osIPluqbkuI7liY3lkJHph43lj6DjgII8L2Rlc2M+PHJlY3Qgd2lkdGg9IjE0NDAiIGhlaWdodD0iOTgyIiBmaWxsPSIjZjdmYWY5Ii8+PGcgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBZYUhlaSwgTWljcm9zb2Z0IFlhSGVpIFVJLCBQaW5nRmFuZyBTQywgTm90byBTYW5zIENKSyBTQywgc2Fucy1zZXJpZiI+PHRleHQgeD0iNTgiIHk9IjQ4IiBmaWxsPSIjMDU3MDU4IiBmb250LXNpemU9IjIzIiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPkFzY2VuZCBBMyAgICAvICAgIOWunua1i+aXtumXtOe6vzwvdGV4dD48dGV4dCB4PSIxMzgyIiB5PSI0OCIgZmlsbD0iIzQ4NjQ2YSIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9ImVuZCI+TGxhbWEgMy4xIDhCIEluc3RydWN0ICAgIMK3ICAgIHZMTE0gdjAuMzQuMCAgICDCtyAgICDljZXor7fmsYI8L3RleHQ+PHRleHQgeD0iNTYiIHk9IjExMyIgZmlsbD0iIzEyMzgzZCIgZm9udC1zaXplPSI0OCIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij5DUFUg5o+Q5YmN5o6S5aW95LiL5LiA6L2u77yMTlBVIOWwkeetieS6huWkmuS5he+8nzwvdGV4dD48dGV4dCB4PSI1OCIgeT0iMTYyIiBmaWxsPSIjNDg2NDZhIiBmb250LXNpemU9IjI1IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuS7juWQjOS4gOadoeivt+axgueahOesrCAxMCDova7liY3lkJHlvIDlp4vorqHml7bjgILop4Llr5/ntKvoibLnmoQgQ1BVIOW3peS9nOWSjOapmeiJsueahOS4pOi9ruS6pOaOpeOAgjwvdGV4dD48cmVjdCB4PSI1NCIgeT0iMTk0IiB3aWR0aD0iMTMzMiIgaGVpZ2h0PSI1MDUiIHJ4PSIyMiIgZmlsbD0iIzBiMzAzOCIvPjx0ZXh0IHg9Ijg5IiB5PSIyNDIiIGZpbGw9IndoaXRlIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuWQjOatpeiwg+W6pjwvdGV4dD48dGV4dCB4PSIzMjAiIHk9IjI0MiIgZmlsbD0iI2M0ZGFkZCIgZm9udC1zaXplPSIyMyIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij7mnKzova7ph4fmoLflrozmiJDlkI7vvIxDUFUg5omN5byA5aeL5o6S5LiL5LiA6L2uPC90ZXh0Pjx0ZXh0IHg9IjEzMjAiIHk9IjI0MiIgZmlsbD0iI2ZmY2M4ZiIgZm9udC1zaXplPSIyNSIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9ImVuZCI+5Lqk5o6lIDEuOTI1IG1zPC90ZXh0PjxwYXRoIGQ9Ik0yMDAgMjYwIEwyMDAgMzk0IiBzdHJva2U9IiMzZDYwNmEiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHRleHQgeD0iMjAwIiB5PSI0MTYiIGZpbGw9IiNjNmRkZGYiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjA8L3RleHQ+PHBhdGggZD0iTTQ4MCAyNjAgTDQ4MCAzOTQiIHN0cm9rZT0iIzNkNjA2YSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48dGV4dCB4PSI0ODAiIHk9IjQxNiIgZmlsbD0iI2M2ZGRkZiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NTwvdGV4dD48cGF0aCBkPSJNNzYwIDI2MCBMNzYwIDM5NCIgc3Ryb2tlPSIjM2Q2MDZhIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IiIvPjx0ZXh0IHg9Ijc2MCIgeT0iNDE2IiBmaWxsPSIjYzZkZGRmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xMDwvdGV4dD48cGF0aCBkPSJNMTA0MCAyNjAgTDEwNDAgMzk0IiBzdHJva2U9IiMzZDYwNmEiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHRleHQgeD0iMTA0MCIgeT0iNDE2IiBmaWxsPSIjYzZkZGRmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xNTwvdGV4dD48cGF0aCBkPSJNMTMyMCAyNjAgTDEzMjAgMzk0IiBzdHJva2U9IiMzZDYwNmEiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHRleHQgeD0iMTMyMCIgeT0iNDE2IiBmaWxsPSIjYzZkZGRmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4yMDwvdGV4dD48dGV4dCB4PSI4OSIgeT0iMjk5IiBmaWxsPSIjZDlkNGZmIiBmb250LXNpemU9IjI1IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPkNQVTwvdGV4dD48dGV4dCB4PSI4OSIgeT0iMzYxIiBmaWxsPSIjOTNlYmNiIiBmb250LXNpemU9IjI1IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPk5QVTwvdGV4dD48dGV4dCB4PSI4OSIgeT0iNDE2IiBmaWxsPSIjYmRkNGRhIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuavq+enkjwvdGV4dD48cmVjdCB4PSIxMDc5Ljk5MDU1MiIgeT0iMjY3IiB3aWR0aD0iNC4zNDk1MTk5OTk5OTk5ODQiIGhlaWdodD0iNDEiIHJ4PSIyIiBmaWxsPSIjZDlkNGZmIi8+PHJlY3QgeD0iMTA5MS40NDUzNTIiIHk9IjI2NyIgd2lkdGg9IjQyLjQzMjMyMDAwMDAwMDEyIiBoZWlnaHQ9IjQxIiByeD0iMiIgZmlsbD0iI2Q5ZDRmZiIvPjx0ZXh0IHg9IjEwNjEuOTkwNTUyIiB5PSIyOTYiIGZpbGw9IiNkOWQ0ZmYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJlbmQiPuiwg+W6piArIOWHhuWkh+i+k+WFpSAgICAxNS43MTQgbXMg5byA5aeLPC90ZXh0PjxwYXRoIGQ9Ik0xMDc5Ljk5MDU1MiAzMDggTDEwNzkuOTkwNTUyIDM4NCIgc3Ryb2tlPSIjZTFkZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1kYXNoYXJyYXk9IjQsNCIvPjxyZWN0IHg9IjIwMCIgeT0iMzIyIiB3aWR0aD0iODI1LjE4MSIgaGVpZ2h0PSI1NiIgcng9IjYiIGZpbGw9IiM5M2ViY2IiLz48dGV4dCB4PSI2MTIuNTkwNSIgeT0iMzU5IiBmaWxsPSIjMTIzODNkIiBmb250LXNpemU9IjI0IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7nrKwgMTAg6L2u5YmN5ZCRICAgIDE0Ljc0IG1zPC90ZXh0PjxyZWN0IHg9IjEwMjUuMTgxIiB5PSIzMjIiIHdpZHRoPSI0Ni4wNzY1NzU5OTk5OTk5MyIgaGVpZ2h0PSI1NiIgcng9IjIiIGZpbGw9IiM1NWJjYTIiLz48cmVjdCB4PSIxMTc5LjA4MjE2IiB5PSIzMjIiIHdpZHRoPSIxNDAuOTE3ODQwMDAwMDAwMDciIGhlaWdodD0iNTYiIHJ4PSI1IiBmaWxsPSIjOTNlYmNiIi8+PHRleHQgeD0iMTI0OS41NDEwOCIgeT0iMzU3IiBmaWxsPSIjMTIzODNkIiBmb250LXNpemU9IjIxIiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7nrKwgMTEg6L2uPC90ZXh0PjxyZWN0IHg9IjEwNzEuMjU3NTc2IiB5PSIzMjIiIHdpZHRoPSIxMDcuODI0NTgzOTk5OTk5OTYiIGhlaWdodD0iNTYiIHJ4PSIxIiBmaWxsPSIjZmZjYzhmIi8+PHRleHQgeD0iMTEyNS4xNjk4NjgiIHk9IjM1NyIgZmlsbD0iIzY0M2QxZiIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5Lqk5o6lPC90ZXh0PjxwYXRoIGQ9Ik05MCA0NDUgTDEzNDUgNDQ1IiBzdHJva2U9IiM0NDY1NmIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHRleHQgeD0iODkiIHk9IjQ4NyIgZmlsbD0id2hpdGUiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+5byC5q2l6LCD5bqmPC90ZXh0Pjx0ZXh0IHg9IjMyMCIgeT0iNDg3IiBmaWxsPSIjYzRkYWRkIiBmb250LXNpemU9IjIzIiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuacrOi9ruWJjeWQkeWImuW8gOWni++8jENQVSDlsLHlvIDlp4vmjpLkuIvkuIDova48L3RleHQ+PHRleHQgeD0iMTMyMCIgeT0iNDg3IiBmaWxsPSIjZmZjYzhmIiBmb250LXNpemU9IjI1IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0iZW5kIj7kuqTmjqUgMC4wMzIgbXM8L3RleHQ+PHBhdGggZD0iTTIwMCA1MDUgTDIwMCA2MzkiIHN0cm9rZT0iIzNkNjA2YSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48dGV4dCB4PSIyMDAiIHk9IjY2MSIgZmlsbD0iI2M2ZGRkZiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MDwvdGV4dD48cGF0aCBkPSJNNDgwIDUwNSBMNDgwIDYzOSIgc3Ryb2tlPSIjM2Q2MDZhIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IiIvPjx0ZXh0IHg9IjQ4MCIgeT0iNjYxIiBmaWxsPSIjYzZkZGRmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj41PC90ZXh0PjxwYXRoIGQ9Ik03NjAgNTA1IEw3NjAgNjM5IiBzdHJva2U9IiMzZDYwNmEiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHRleHQgeD0iNzYwIiB5PSI2NjEiIGZpbGw9IiNjNmRkZGYiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjEwPC90ZXh0PjxwYXRoIGQ9Ik0xMDQwIDUwNSBMMTA0MCA2MzkiIHN0cm9rZT0iIzNkNjA2YSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48dGV4dCB4PSIxMDQwIiB5PSI2NjEiIGZpbGw9IiNjNmRkZGYiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjE1PC90ZXh0PjxwYXRoIGQ9Ik0xMzIwIDUwNSBMMTMyMCA2MzkiIHN0cm9rZT0iIzNkNjA2YSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIiLz48dGV4dCB4PSIxMzIwIiB5PSI2NjEiIGZpbGw9IiNjNmRkZGYiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjIwPC90ZXh0Pjx0ZXh0IHg9Ijg5IiB5PSI1NDQiIGZpbGw9IiNkOWQ0ZmYiIGZvbnQtc2l6ZT0iMjUiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+Q1BVPC90ZXh0Pjx0ZXh0IHg9Ijg5IiB5PSI2MDYiIGZpbGw9IiM5M2ViY2IiIGZvbnQtc2l6ZT0iMjUiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+TlBVPC90ZXh0Pjx0ZXh0IHg9Ijg5IiB5PSI2NjEiIGZpbGw9IiNiZGQ0ZGEiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI0MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+5q+r56eSPC90ZXh0PjxyZWN0IHg9IjIwOC4wNTc4NCIgeT0iNTEyIiB3aWR0aD0iNC44MTA5NTk5OTk5OTk5OTQiIGhlaWdodD0iNDEiIHJ4PSIyIiBmaWxsPSIjZDlkNGZmIi8+PHJlY3QgeD0iMjE5Ljg1OTg0IiB5PSI1MTIiIHdpZHRoPSI0MC4xMTk1MTk5OTk5OTk5OTQiIGhlaWdodD0iNDEiIHJ4PSIyIiBmaWxsPSIjZDlkNGZmIi8+PHRleHQgeD0iMjc3Ljk3OTM2IiB5PSI1NDEiIGZpbGw9IiNkOWQ0ZmYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+6LCD5bqmICsg5YeG5aSH6L6T5YWlICAgIDAuMTQ0IG1zIOW8gOWnizwvdGV4dD48cGF0aCBkPSJNMjA4LjA1Nzg0IDU1MyBMMjA4LjA1Nzg0IDYyOSIgc3Ryb2tlPSIjZTFkZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1kYXNoYXJyYXk9IjQsNCIvPjxyZWN0IHg9IjIwMCIgeT0iNTY3IiB3aWR0aD0iODA4LjQ2MDEyOCIgaGVpZ2h0PSI1NiIgcng9IjYiIGZpbGw9IiM5M2ViY2IiLz48dGV4dCB4PSI2MDQuMjMwMDY0MDAwMDAwMSIgeT0iNjA0IiBmaWxsPSIjMTIzODNkIiBmb250LXNpemU9IjI0IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7nrKwgMTAg6L2u5YmN5ZCRICAgIDE0LjQ0IG1zPC90ZXh0PjxyZWN0IHg9IjEwMDguNDYwMTI4IiB5PSI1NjciIHdpZHRoPSI0Ni42MDQxNTIiIGhlaWdodD0iNTYiIHJ4PSIyIiBmaWxsPSIjNTViY2EyIi8+PHJlY3QgeD0iMTA1Ni44NjMwNTYwMDAwMDAxIiB5PSI1NjciIHdpZHRoPSIyNjMuMTM2OTQzOTk5OTk5ODYiIGhlaWdodD0iNTYiIHJ4PSI1IiBmaWxsPSIjOTNlYmNiIi8+PHRleHQgeD0iMTE4OC40MzE1MjgiIHk9IjYwMiIgZmlsbD0iIzEyMzgzZCIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+56ysIDExIOi9rjwvdGV4dD48cmVjdCB4PSIxMDU1LjA2NDI4IiB5PSI1NjciIHdpZHRoPSIxLjc5ODc3NjAwMDAwMDA4OSIgaGVpZ2h0PSI1NiIgcng9IjEiIGZpbGw9IiNmZmNjOGYiLz48dGV4dCB4PSI2MCIgeT0iNzQ3IiBmaWxsPSIjNDg2NDZhIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNDAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPua3see7v+iJsuS4uuWJjeWQkee7k+adn+WIsOmHh+agt+e7k+adn++8jOapmeiJsuS4uumHh+agt+e7k+adn+WIsOS4i+asoeWJjeWQkeWQr+WKqOOAguS6pOaOpeWMheWQq+WHhuWkh+W3peS9nO+8jOW5tumdnuWFqOeoi+epuumXsuOAgjwvdGV4dD48dGV4dCB4PSI2MCIgeT0iODExIiBmaWxsPSIjMTIzODNkIiBmb250LXNpemU9IjI0IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuebuOmCu+ino+eggeeahOS6pOaOpemXtOmalDwvdGV4dD48dGV4dCB4PSI2MCIgeT0iODY0IiBmaWxsPSIjMDQ2YjU0IiBmb250LXNpemU9IjM1IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPjEuOTQ3IOKGkiAwLjAzMiDmr6vnp5I8L3RleHQ+PHRleHQgeD0iNjkwIiB5PSI4MTEiIGZpbGw9IiMxMjM4M2QiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+55Sf5oiQIDY0IOS4qiB0b2tlbiDnmoTmlbTmrKHor7fmsYLogJfml7Y8L3RleHQ+PHRleHQgeD0iNjkwIiB5PSI4NjQiIGZpbGw9IiMwNDZiNTQiIGZvbnQtc2l6ZT0iMzUiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+MTExNi4xIOKGkiAxMDA1Ljgg5q+r56eSICAgIOmZjeS9jiA5LjklPC90ZXh0PjxwYXRoIGQ9Ik02MCA4OTUgTDEzNzggODk1IiBzdHJva2U9IiNjN2Q4ZDMiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iIi8+PHRleHQgeD0iNjAiIHk9Ijk0MSIgZmlsbD0iIzQ4NjQ2YSIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij7lt6bkvqfkuLrmr4/nu4QgMzYg5Liq5Lqk5o6l6Ze06ZqU55qE5Lit5L2N5pWw44CC5Y+z5L6n5Y2V54us6K6h5pe277yM5q+P57uEIDE4IOasoeWPluS4reS9jeaVsO+8jOWFs+mXreaAp+iDvemHh+mbhuOAgjwvdGV4dD48L2c+PC9zdmc+"};
+const diagramView=byId('diagram-view');
+document.querySelectorAll('[data-drawing]').forEach(button=>{
+ button.onclick=()=>{
+   const k=button.dataset.drawing;
+   const t=k==='CPU-NPU'?'CPU 与 NPU 的同步和异步调度':'Ascend A3 单请求实测';
+   byId('diagram-caption').textContent=t;
+   byId('chart-image').src=readyCharts[k];
+   byId('chart-image').alt=t;
+   byId('download-chart').href=readyCharts[k];
+   byId('download-chart').download=k+'.svg';
+   diagramView.showModal();
+ };
+});
+byId('close-chart').onclick=()=>diagramView.close();
+if(location.protocol==='https:'||location.protocol==='http:'){
+ document.querySelector('.offline-link').hidden=false;
+}
 </script>
+<!-- vLLM source excerpts (v0.34.0), Copyright contributors to the vLLM project. Apache-2.0. https://github.com/vllm-project/vllm/blob/v0.34.0/LICENSE -->
 </body></html>
