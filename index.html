@@ -450,6 +450,77 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
  .dc-more pre,#dd-walk pre{font-size:12px}
 }
 
+.rv-note,.rv-proof{font-size:15px;line-height:1.75}
+.rv-note{margin:13px 0 0;padding:12px 16px;border-left:4px solid var(--green);background:#e7f3ee;border-radius:4px;overflow-wrap:anywhere}
+.rv-note b{color:#075343}
+.rv-note p+p,.rv-proof p{margin-top:8px}
+.rv-top,#rv-map article header{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.rv-top{margin:14px 0 9px}
+#rv-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#rv-map article{padding:15px;border:1px solid #ccdcd5;background:white;border-radius:9px}
+#rv-map article header{font-size:14px;padding-bottom:6px}
+#rv-map article small,#rv-map article header span{color:#49636a}
+#rv-map article strong{display:block;color:#086550;font-size:17px;margin:2px 0}
+.rv-cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:9px 0}
+.rv-cells span{display:grid;justify-items:center;background:#eef1fa;border-radius:5px;padding:6px 0}
+.rv-cells span:first-child{background:#bcf2dc}
+.rv-cells small{font-size:12px}
+.rv-cells b{font:700 18px/1.6 var(--mono)}
+#rv-ledger{margin-top:16px}
+#rv-ledger code{color:#075443}
+#rv-batch{border-top:0;padding-top:0}
+@media(max-width:960px){#rv-map{grid-template-columns:minmax(0,1fr)}#rv-map article{padding:12px}.rv-note{padding:10px 12px;font-size:14px}}
+
+
+.new-topic{margin-top:22px;padding:18px 0;border-top:1px solid var(--line);min-width:0}
+.new-topic h3{font-size:21px;line-height:1.45}
+.new-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0}
+.new-tabs button{background:white;color:var(--green);border:1px solid #c4d4d0;border-radius:7px;padding:7px 13px;font-weight:630;font-size:15px}
+.new-tabs button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.new-tabs button:hover{box-shadow:0 0 0 2px #5c99834a}
+.new-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.new-duo article{background:white;border:1px solid var(--line);border-top:3px solid #8f86cc;border-radius:8px;padding:16px 18px;font-size:15px}
+.new-duo article+article{border-top-color:#009a76}
+.new-duo article p,.new-topic .fine{margin-top:6px}
+#phase-demo{margin-top:15px}#phase-demo .new-duo article p{margin-top:4px}
+.new-topic .rv-note,.new-topic p{font-size:15px}
+#fourway{min-width:0;overflow-wrap:anywhere}
+.fw-matrix{padding:20px 24px;background:var(--ocean);border-radius:12px;color:#fff}
+.fw-top,.fw-item{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,2fr) 105px 100px 98px;align-items:center;gap:14px;text-align:right}
+.fw-top{padding-bottom:10px;color:#c9d9df;font-size:14px;line-height:1.45}
+.fw-top span:first-child,.fw-top span:nth-child(2),.fw-label{text-align:left}
+.fw-item{padding:12px 0;border-top:1px solid #3b565d;font-variant-numeric:tabular-nums}
+.fw-label{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:16px}
+.fw-label span{padding:1px 8px;font-size:13px;color:#f0f4f6;background:#294850;border-radius:5px}
+.fw-bar{display:flex;height:30px;background:#27454e;border-radius:4px;position:relative;align-items:center}
+.fw-bar i{display:block;height:100%;background:var(--violet);border-radius:4px}
+.fw-bar b{position:absolute;left:9px;font-weight:700;color:#122e35;font:700 14px/1 var(--mono)}
+.fw-item[data-async="true"] i{background:var(--aqua)}
+.fw-kpi small{display:none}
+.fw-item.chosen .fw-label span{background:#defff1;color:#0c5746}
+.fw-foot{font-size:14px;color:#c8dee0;padding-top:10px;border-top:1px solid #3b565d}
+#fw-answer b{font-size:17px}
+#fw-answer p{margin-top:5px}
+.fw-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;margin:12px 0}
+.fw-table :is(td,th){padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.fw-table :is(td,th):first-child{text-align:left}
+.fw-table th{color:var(--green)}
+.fw-small{font-size:14px;color:var(--muted);line-height:1.7}
+.fw-scenario{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 8px}
+.fw-scenario div{background:#edf2f2;padding:12px 14px;border-radius:7px}
+.fw-scenario b{display:block;font-size:24px}
+#fourway .dc-more+.dc-more{border-top:0;padding-top:0}
+@media(max-width:900px){.fw-top,.fw-item{grid-template-columns:135px minmax(0,2fr) 82px 78px 76px;gap:8px;font-size:14px}.fw-bar b{font-size:12px;left:4px}.fw-label{font-size:14px}.fw-matrix{padding:15px}.fw-top{font-size:12px}}
+@media(max-width:730px){
+ .new-duo{grid-template-columns:minmax(0,1fr)}.new-tabs button{font-size:14px;padding:6px 9px}
+ .fw-top{display:none}.fw-item{grid-template-columns:repeat(3,minmax(0,1fr));text-align:left;gap:8px}
+ .fw-item:nth-child(2){border-top:none;padding-top:0}.fw-label,.fw-bar{grid-column:1/-1}
+ .fw-label{justify-content:space-between;font-size:16px}
+ .fw-kpi small{display:block;color:#cbdee0;font-size:12px}
+ .fw-table{font-size:12px}.fw-table :is(td,th){padding:7px 3px}
+ .fw-scenario{grid-template-columns:repeat(2,minmax(0,1fr))}.fw-scenario b{font-size:20px}
+}
+
 </style>
 </head>
 <body class="reading">
@@ -467,7 +538,8 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
   <div class="letters" id="letters" aria-live="polite"></div>
   <div class="prompt-read" id="prompt-read"></div>
  </div>
- <div class="take" id="word-take" aria-live="polite"></div><p class="story-foot">前九节先讲普通解码。　<button class="inline-hop" data-go="decode">有无投机解码，有什么区别？ →</button></p>
+ <div class="take" id="word-take" aria-live="polite"></div><p class="story-foot">入门示例先讲普通解码。　<button class="inline-hop" data-go="decode">有无投机解码，有什么区别？ →</button></p>
+<button class="inline-hop" data-go="fourway">四种组合的真机实测 →</button>
 </section>
 <section class="slide primer" id="before" data-name="原来的流程" hidden aria-labelledby="before-title">
  <div class="story-nav"></div>
@@ -508,7 +580,7 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
 <section class="slide primer" id="after" data-name="改完再对照" hidden aria-labelledby="after-title">
  <div class="story-nav"></div>
  <h2 id="after-title">怎样让 NPU 算完“北”就接着算“京”？</h2>
- <p class="intro-line">原来，CPU 要等“北”传回来才排下一轮。现在，NPU 算“北”时，CPU 就能先排好下一轮。这就是异步调度。</p>
+ <p class="intro-line">同步调度先收结果，再排下一轮。异步调度允许 CPU 在收结果前先排下一轮。这张图假设 NPU 算“北”时，CPU 有足够时间排好下一轮。</p>
  <div class="board time-board duet">
   <div class="board-heading"><span>原理示意 · 拖动滑块看变化</span><div class="playbar"><button id="play-compare">▶ 播放</button><span id="now-ms">0 毫秒</span></div></div>
   <div id="both-charts"></div>
@@ -516,7 +588,7 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
  </div>
  <div class="observe-row" aria-label="关键时刻"><button data-when="2">① 先排任务</button><button data-when="3.5">② 等真实输入</button><button data-when="5">③ 看谁先开算</button></div>
  <div id="compare-note" class="take" aria-live="polite"></div>
- <p class="story-foot">CPU 仍会收结果、检查是否结束。示例假设完全重叠，省略传输等开销。<button class="inline-hop" data-drawing="CPU-NPU">查看整图</button>　<button class="inline-hop" data-go="measured">切到真机实测 →</button>　<button class="inline-hop" data-go="decode">有无投机解码，有什么区别？ →</button></p>
+ <p class="story-foot">异步给了 CPU 提前排的机会，实际能重叠多久取决于两边的执行时间。这里省略回传和收尾。<button class="inline-hop" data-drawing="CPU-NPU">查看整图</button>　<button class="inline-hop" data-go="measured">切到真机实测 →</button>　<button class="inline-hop" data-go="decode">有无投机解码，有什么区别？ →</button></p>
 </section>
 <section class="slide primer" id="flow" data-name="拆开一轮看代码" hidden aria-labelledby="flow-title">
  <div class="story-nav"></div>
@@ -528,7 +600,20 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
   <div id="flow-text" aria-live="polite"></div>
  </div>
  <div class="split-note"><div><b>可以先做</b> 选请求、算位置、为缓存预留空间、准备部分输入信息。</div><div><b>仍要等</b> 读真实编号、用它做下一次前向、按结果判断是否结束。</div></div>
- <div class="story-foot">普通生成，每轮取一个 token。示例用汉字代表 token，实际一个 token 可能是一段文字或一个字的一部分。<a id="sync-chain">查看完整的 step() 调用链 ↗</a></div>
+ <div class="story-foot">读完提示词并产生首个输出叫预填充（prefill）。接着用上一个输出继续生成，叫解码（decode）。图中省略分块预填充。<a id="sync-chain">查看完整的 step() 调用链 ↗</a></div>
+<details class="dc-more rv-proof" id="phase-demo">
+ <summary>第一轮在读提示词，后面在续写。两种阶段怎么衔接？</summary>
+ <p>假设每次读 3 个字，把提示词拆成两段，这叫分块预填充。为了多看一次衔接，这里把输出上限从 2 改成 3，允许模型写出“北京。”，句号也算一个 token。</p>
+ <div class="new-tabs" role="group" aria-label="选择相邻阶段">
+  <button data-bridge="0">读一半 → 读完</button>
+  <button data-bridge="1">读完 → 续写</button>
+  <button data-bridge="2">续写 → 续写</button>
+ </div>
+ <div class="new-duo" aria-live="polite"><article><b id="br-now"></b><p id="br-input"></p></article><article><b id="br-then"></b><p id="br-result"></p></article></div>
+ <div class="rv-note" id="br-note"></div>
+ <p class="cite"><a data-ref="advance">判断提示词是否排完</a> · <a data-ref="placeholder">跳过中间块的输出占位</a> · <a data-ref="limit">检查输出上限</a></p>
+</details>
+
 </section>
 <section class="slide primer" id="reason" data-name="对应到代码" hidden aria-labelledby="reason-title">
  <div class="story-nav"></div>
@@ -539,7 +624,7 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
    <div class="why-code" id="why-code" aria-live="polite"></div>
  </div><div class="dc-links"><button class="inline-hop" data-go="device">跟着代码看真机怎样取值 →</button><button class="inline-hop" data-go="decode">有无投机解码，有什么区别？ →</button></div>
  <details class="eos-note"><summary>要是第一个结果就表示“写完了”，提前排的任务怎么办？</summary>
-  <p>可能多算一步。CPU 回收结果时会检查停止条件。如果这个请求已经结束，迟到的下一轮结果就不会交给用户。见 <a data-ref="late">已结束请求的处理</a>。</p>
+  <p>可能多算一步。CPU 回收结果时会检查停止条件。如果这个请求已经结束，迟到的下一轮结果就不会交给用户。见 <a data-ref="late">已结束请求的处理</a>。<button class="inline-hop" data-go="boundaries" id="see-stop">试试 A 结束、B 继续 →</button></p>
  </details>
 </section>
 
@@ -563,15 +648,21 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
  </div>
  <div id="exp-explain" class="take" aria-live="polite"></div>
  <p class="story-foot">彩色条取自真实轨迹，只显示选中的事件。橙色表示从采样结束到下次前向开始的间隔，包含准备工作，不能当成整段空闲。 <button class="inline-hop" data-drawing="Ascend-Trace">查看实测整图</button>　<button class="inline-hop" data-go="device">跟着代码看真机怎样取值 →</button></p>
- <details class="eos-note" id="measure-info"><summary>展开查看各阶段耗时、实验配置和核验方法</summary><div id="metrics"></div></details>
+ <div class="rv-note"><b>和“北京”的示意图对照时，先分清两段。</b>
+    <p>① 从读完提示词到第一次解码。两次异步采集中，第 1 轮采样结束后分别过了 0.380 和 0.403 毫秒，CPU 才开始排第 2 轮。这一段没有出现第 5 节画出的完全重叠。</p>
+    <p>② 连续解码。上图从第 2 → 3 轮开始。异步组 36 对样本里，CPU 都在本轮前向结束前排完下一轮。下轮前向启动时，推定的输出回传已经结束，调度器还没开始更新本轮结果。</p>
+    <p>9.9% 来自另外计时的整条请求。两段时间线用来解释执行顺序，不能用来分摊整条请求节省的时间。</p></div>
+<details class="eos-note" id="measure-info"><summary>展开查看各阶段耗时、实验配置和核验方法</summary><div id="metrics"></div></details>
+<button class="inline-hop" data-go="fourway">四种组合的真机实测 →</button>
 </section>
 <section class="slide" id="decode" data-name="普通解码和投机解码" hidden aria-labelledby="dc-title">
  <div class="lesson-head">
   <div class="kicker">同一句话 · 两种解码方式</div>
   <h2 id="dc-title">如果一次能写好几个词，CPU 还能提前排吗？</h2>
-  <p class="lead">可以。投机解码改变目标模型一轮能确认几个词，异步调度改变 CPU 何时排下一轮。两者可以独立开关。试着从“我”接着写，每个词算一个 token，数字是示意编号。</p>
+  <p class="lead">可以。投机解码影响目标模型一次能确认几个词，异步调度影响 CPU 何时排下一轮。这里从一段以“我”结尾的上下文继续写，每个词按一个 token 算。</p>
  </div>
- <div class="dc-controls">
+ <p class="fine">从连续解码中截取两轮。假设前 100 个位置已经算过，接下来输入位置 100 的“我”。本例重新编号，42 代表“我”。先对比写出相同文字需要几轮，再看第一轮怎样接到第二轮。</p>
+<div class="dc-controls">
   <div><b>接受草稿</b><div role="group" aria-label="选择一组假设的验证结果" class="switch" id="dc-count"><button data-a="0">0 个</button><button data-a="1">1 个</button><button data-a="2">2 个</button><button data-a="3">3 个</button></div></div>
   <div><b>CPU 调度</b><div role="group" aria-label="选择 CPU 调度方式" class="switch" id="dc-mode"><button data-m="sync">同步</button><button data-m="async">异步</button></div></div>
  </div>
@@ -609,6 +700,7 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
  </details>
  <details class="dc-more" id="dc-math">
   <summary>对照 vLLM 代码，看下一轮排几个位置、从哪里开始</summary>
+  <div class="rv-note"><b>刚读完提示词时也登记 4 个输出吗？</b> 分块预填充的中间段还不会出词，所以不增加输出占位。最后一段若还没有草稿参与验证，只登记 1 个待收输出。若下一轮要验证 3 个新草稿，CPU 已能给下一轮排 1 + 3 个输入。进入下方的连续解码示例后，本轮也已经排了 3 个草稿，最多才会返回 4 个词。<a data-ref="placeholder">看 cur_num_spec_tokens</a></div>
   <div class="dc-math-grid">
    <div>
     <h3>① CPU 先算数量</h3>
@@ -618,26 +710,38 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
     <p class="cite"><a data-ref="placeholder">登记占位</a> · <a data-ref="req">已知长度与草稿</a> · <a data-ref="budget">计算调度量</a> · <a data-ref="specHost">同步取草稿</a></p>
    </div>
    <div>
-    <h3>② NPU 定起点，CPU 回收时校正</h3>
+    <h3>② NPU 算起点，CPU 回收后校正</h3>
     <p id="dc-fix"></p>
     <pre id="dc-ledger"></pre>
     <p id="dc-claim"></p>
     <p class="cite"><a data-ref="specGreedy">贪心验证</a> · <a data-ref="specOffset">设备长度</a> · <a data-ref="save">最后一个有效编号</a> · <a data-ref="reject">回退</a> · <a data-ref="settle">结清</a></p>
    </div>
   </div>
-  <p class="cite">上游 v0.34.0 核心逻辑简写。Ascend V2 <a data-asc="1172-1185">组装输入</a>时会读请求状态，部分模型和后端仍需<a data-asc="1432-1542">同步精确长度</a>。<a data-ref="specPropose">下一组草稿</a>要等本轮验证完成。</p>
+  <div class="rv-note" id="rv-ledger" aria-live="polite"></div>
+      <p class="cite">上面公式中，调度器的 <code>request.num_computed_tokens</code> 在排完任务时就增加。设备上同名的计数按已验证的长度推进。<a data-ref="advance">调度后累加</a> · <a data-ref="specOffset">设备按有效长度推进</a></p>
+  <p class="cite">上游 v0.34.0 核心逻辑简写。Ascend V2 <a data-asc="1172-1185">组装输入</a>时会读请求状态，是否能完全重叠跟后端有关，部分模型仍需<a data-asc="1432-1542">同步精确长度</a>。<a data-ref="specPropose">下一组草稿</a>要等本轮验证完成。</p>
   <p class="cite">合入记录 · <a target="_blank" rel="noopener" href="https://github.com/vllm-project/vllm/pull/24799">#24799 让异步调度支持 EAGLE</a> · <a target="_blank" rel="noopener" href="https://github.com/vllm-project/vllm/pull/32951">#32951 优化当时 GPU Runner 的接受数量处理</a></p>
  </details>
+<details class="dc-more rv-proof" id="rv-batch" open>
+ <summary>同一批有三个请求，起点不同，怎么一起算？</summary>
+ <p>下面单独看异步调度。三条请求都从位置 100 开始验证，每条都有 3 个草稿，且都要继续生成。CPU 给下一批的每条请求安排 4 个输入，整批有 12 个输入位置。</p>
+ <div class="rv-top"><b>下一批的输入</b><div class="switch" role="group" aria-label="调整下一批请求的排列顺序"><button id="rv-abc" aria-pressed="true">A → B → C</button><button id="rv-cab" aria-pressed="false">C → A → B</button></div></div>
+ <div id="rv-map" aria-live="polite"></div>
+ <p id="rv-explain"></p>
+ <p class="cite">切换顺序只会改变输入缓冲区的排列。每个请求沿用自己的状态槽。<a data-asc="1153-1162">Ascend 准备位置</a> · <a id="rv-pos">按槽读长度</a> · <a data-ref="specFill">取最后一个有效编号和新草稿</a></p>
+</details>
+
  <p class="fine">贪心解码，每个按钮代表一种假设的上下文，两列共用相同的目标预测。固定 3 个草稿，预算充足，没有提前停止。目标模型调用次数不含起草开销，不能直接换算成提速倍数。</p>
  <div class="dc-links"><button class="inline-hop" data-go="speculative-decoding">看投机解码的同步与异步时间线 →</button><button class="inline-hop" data-go="device">看普通解码的真机读写顺序 →</button></div>
+<button class="inline-hop" data-go="fourway">四种组合的真机实测 →</button>
 </section>
 <section class="slide" id="device" data-name="从 CPU 提交到 NPU 取值" hidden aria-labelledby="dd-title">
  <div class="lesson-head"><div class="kicker">普通解码 · Ascend A3 实测 · 第 10 → 11 轮</div>
   <h2 id="dd-title">CPU 还没处理第 10 轮，NPU 从哪里拿到输入？</h2>
-  <p class="lead">CPU 可以先提交一条“到这个请求的位置取编号”的指令。NPU 执行到这条指令时，上一轮已经把真实编号写在了那里。点下方各步，对照代码和执行时刻。</p>
+  <p class="lead">CPU 可以先提交一条“到这个请求的位置取编号”的指令。NPU 执行到这条指令时，上一轮已经把真实编号写在了那里。第 9 节的两种模式都从设备取值，关键差别是 CPU 在哪一刻排下一轮。点下方各步，对照代码和执行时刻。</p>
  </div>
  <div id="dd-chart" class="dc-board">
-  <div class="dd-scale"><b>从第 10 轮前向开始计时</b><span>单位为毫秒 · 按事件先后排列，间距不代表时长</span></div>
+  <div class="dd-scale"><b>从第 10 轮前向开始计时</b><span>毫秒 · 按所标时刻排序，间距不代表时长</span></div>
   <div class="dd-line"><b>CPU</b><div id="dd-host"></div></div>
   <div class="dd-line"><b>NPU</b><div id="dd-npu"></div></div>
   <div class="dd-line"><b>回传</b><div id="dd-copy"></div></div>
@@ -650,6 +754,54 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
  <div class="dc-call"><p id="dd-proof"></p><button class="btn primary" id="dd-next"></button></div>
  <p class="fine">A 组异步单请求样本，未开启投机解码。流编号只用于定位这条轨迹。回传依据独立拷贝流和源码推断，前向起点取 MODEL_EXECUTE 事件。代码按执行顺序简写，省略无关参数。</p>
  <div class="dc-links"><button class="inline-hop" data-go="measured" id="dd-trace">返回完整真机时间线 →</button><button class="inline-hop" data-go="decode">比较有无投机解码 →</button><button class="inline-hop" data-go="revisions">查看相关 PR →</button></div>
+<button class="inline-hop" data-go="fourway">四种组合的真机实测 →</button>
+</section>
+
+<section class="slide" hidden id="fourway" data-name="实测四种组合" aria-labelledby="fw-title">
+ <div class="lesson-head">
+  <div class="kicker">独立实验 · Qwen3-4B · Ascend A3</div>
+  <h2 id="fw-title">同样写 64 个 token，时间省在哪里？</h2>
+  <p class="lead">固定目标模型、设备和输入，每次只改一个开关。普通解码每步写一个 token。投机解码使用 EAGLE3，每轮最多提出 3 个草稿。下面四组都重新计时，和第 9 节的 Llama 8B 分开看。</p>
+ </div>
+ <div class="fw-matrix">
+  <div class="fw-top"><span>解码与调度</span><span>请求耗时中位数 · 越短越好</span><span>有效速度<br>token/s</span><span>平均每词<br>毫秒</span><span>草稿<br>接受率</span></div>
+  <div id="fw-bars"></div>
+  <div class="fw-foot">每种配置独立启动两次，第二次按相反顺序运行。每次预热 2 次、正式计时 9 次。有效速度按单条请求的 64 个输出和耗时中位数计算。</div>
+ </div>
+ <p class="rv-note"><b>普通解码开异步后，耗时中位数降低 17.0%。</b> EAGLE3 下只差 0.4 毫秒，两遍测试快慢顺序相反，没有看到稳定的额外收益。点下面的按钮，逐组看差值。</p>
+ <div class="new-tabs" role="group" aria-label="选择只改变一个开关的实验">
+  <button data-pair="0">普通解码下开异步</button><button data-pair="1">投机解码下开异步</button><button data-pair="2">同步时开投机</button><button data-pair="3">异步时开投机</button>
+ </div>
+ <div class="rv-note" id="fw-answer" aria-live="polite"></div>
+ <p class="fine" id="fw-hash"></p>
+ <details class="dc-more rv-proof" open>
+  <summary>开了异步，这次真的提前排了吗？</summary>
+  <p>另跑一条生成 32 个 token 的请求，记录 CPU 和 NPU 的动作。只看相邻的解码轮次。若 CPU 在当前轮的设备状态写回开始前就已排好下一轮，计一次“提前排好”。</p>
+  <table class="fw-table"><thead><tr><th>配置</th><th>提前排好<br>次数 / 总对数</th><th>CPU 调度<br>微秒</th><th>写完到下次前向<br>毫秒</th><th>最长无计算或拷贝记录<br>微秒</th></tr></thead><tbody id="fw-timings"></tbody></table>
+  <p id="fw-meaning"></p>
+  <p class="fw-small">表中时长取各对样本的中位数。交接从本轮写回设备状态结束，到下一轮目标模型前向开始。投机组期间还会起草。最后一列先在每次交接里找所有已记录流上最长的一段无计算内核和数据搬运记录的时间，再取中位数。它无法直接衡量整颗芯片的空闲率。</p>
+ </details>
+ <details class="dc-more rv-proof">
+  <summary>模型一共返回 65 个 token，为什么只交付 64 个？</summary>
+  <p>下面采用开启异步和 EAGLE3 的一次独立采样。把滑块拖到末尾，观察停止条件怎样生效。</p>
+  <div class="rv-top"><label for="fw-step" id="fw-label">查看轮次</label><button class="inline-hop" id="fw-last">看最后一轮 →</button></div>
+  <input id="fw-step" type="range" min="1" max="28" step="1" value="1" style="width:100%">
+  <div class="fw-scenario" id="fw-round" aria-live="polite"></div>
+  <p id="fw-round-note"></p>
+  <p class="fw-small" id="fw-accept"></p>
+  <p class="cite"><a data-ref="reject">按验证结果调整</a> · <a data-ref="settle">按输出上限截断</a> · <button class="inline-hop" id="fw-eos" data-go="boundaries">再看 EOS 和取消 →</button></p>
+ </details>
+ <details class="dc-more rv-proof">
+  <summary>查看两轮跑数、首个 token、计算口径与实验限制</summary>
+  <table class="fw-table"><thead><tr><th>配置</th><th>第一遍<br>毫秒</th><th>反序复测<br>毫秒</th><th>首次回收<br>毫秒</th><th>理论草稿数<br>每轮</th></tr></thead><tbody id="fw-runs"></tbody></table>
+  <p>首轮按“投机异步、投机同步、普通同步、普通异步”运行，第二轮反过来。每一遍单独取 9 次请求的中位数。主表合并 18 个请求后重新取中位数。每次从调用 <code>generate()</code> 前到返回并完成 NPU 同步为止。两端均做设备同步，不计加载与预热。</p>
+  <p>另在每次启动后采集 5 个请求的调度器回收时间，每种配置共 10 个。首次回收从调用开始计时，计到第一次有输出的 <code>update_from_output</code> 返回。表中平均每词耗时是末次有效回收和首次回收之差除以 63，再对 10 次请求取中位数。这一口径近似引擎内 TPOT，不包含网络和前端展示。这里的“词”指 token。</p>
+  <p>根据回收前每轮的返回长度统计草稿命中。跳过预填充，每轮接受数等于验证返回数减 1。接受率用接受数之和除以本轮实际提交的草稿数之和，按截断前的验证结果计算。起草有开销，接受率还会随提示词变化。</p>
+  <p>单个 Ascend A3 逻辑设备，TP=1，单进程，目标 Qwen3-4B，草稿 Qwen3-4B_eagle3_AngelSlim。提示词为 <code>The capital city of China is</code>，共 6 个输入 token。贪心采样，忽略 EOS，关闭前缀缓存与文本解码。使用与第 9 节相同的 vLLM 和 Ascend 代码版本。没有测多并发或其他提示词。</p>
+  <p>性能采集只用于观察顺序。按输入组装和设备状态更新之间的 MODEL_EXECUTE 识别目标模型前向，排除起草图。每种配置只采一条轨迹，不能用它直接归因整条请求的耗时差。绑定 CPU 和清理日志见下方说明。</p>
+  <p class="fw-small" id="fw-warning"></p>
+ </details>
+ <div class="dc-links"><button class="inline-hop" data-go="decode">回到普通与投机解码原理 →</button><button class="inline-hop" data-go="timeline">为什么收益会变小 →</button><button class="inline-hop" data-go="measured">回到 Llama 8B 实测 →</button></div>
 </section>
 
 <section class="slide" hidden id="overview" data-name="机制概览" aria-labelledby="hero-title">
@@ -658,12 +810,12 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
    <div class="kicker">V1 ENGINE / 调度机制</div>
    <h1 id="hero-title"><span class="latin">vLLM</span><span>异步调度</span></h1>
    <p class="intro-title">上一个 token 还没传回 CPU，<br>下一轮为什么已经能排？</p>
-   <p class="intro-text">CPU 可以先安排下一个输入的位置。NPU 真正计算时，仍要用上一轮采出的编号。跟着一个编号 42，看看这两件事怎样分开。</p>
+   <p class="intro-text">CPU 可以先安排下一个输入的位置。NPU 真正计算时，仍要用上一轮采出的编号。接下来回到“北京”的例子，42 又代表“北”。</p>
    <div class="actions"><button class="btn primary" data-go="walk">跟着 42 读源码 →</button><button class="btn" data-go="history">看上游合入记录</button></div>
    <div class="topics"><button class="inline-hop" data-go="after">看两轮对照 →</button><button class="inline-hop" data-go="decode">有无投机解码，有什么区别？ →</button><button class="inline-hop" data-go="measured">看真机图 →</button><span>v0.34.0</span><span>单级流水线</span><span>CPU / NPU</span></div>
   </div>
   <div class="panel dark compact">
-   <div class="panel-head"><div><div class="panel-kicker">DECODE TRACE</div><h3>同一个请求，三个解码步</h3></div></div>
+   <div class="panel-head"><div><div class="panel-kicker">DECODE TRACE</div><h3>独立示意 · 同一请求连续解码三步</h3></div></div>
    <div class="duo-heading"><strong>原来 · 同步调度</strong><output id="hero-before-time"></output></div><div id="hero-before"></div>
    <div class="duo-heading"><strong>开启异步调度后</strong><output id="hero-after-time"></output></div><div id="hero-after"></div>
    <div class="legend"><span><i class="swatch"></i>CPU 调度</span><span><i class="swatch gpu"></i>NPU 执行</span><span><i class="swatch idle"></i>轮间等待</span></div>
@@ -714,7 +866,7 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
 </section>
 
 <section class="slide" id="timeline" data-name="同步与异步时间线" hidden aria-labelledby="timeline-title">
- <div class="lesson-head"><div class="kicker">执行时间线</div><h2 id="timeline-title">同一时刻，两边的 NPU 在做什么？</h2><p class="lead">先停在 7 ms。默认耗时下，同步侧的 NPU 还在等第二批，异步侧已开始执行。图中的 CPU 时间只表示可提前的调度和提交工作，Worker 的输入准备、结果回传与回收另算。</p></div>
+ <div class="lesson-head"><div class="kicker">执行时间线</div><h2 id="timeline-title">同一时刻，两边的 NPU 在做什么？</h2><p class="lead">本页改用四轮，从第一轮调度开始计时。先停在 7 ms。默认耗时下，同步侧的 NPU 还在等第二批，异步侧已开始执行。图中的 CPU 时间只表示可提前的调度和提交工作，Worker 的输入准备、结果回传与回收另算。</p></div>
  <div class="grid-even">
   <div class="panel dark"><div class="panel-head"><h3>原来 · 同步调度</h3><output class="total-time" id="lab-before-time"></output></div><div id="lab-before"></div><p class="caption" id="lab-before-note"></p></div>
   <div class="panel dark"><div class="panel-head"><h3>开启异步调度后</h3><output class="total-time" id="lab-after-time"></output></div><div id="lab-after"></div><p class="caption" id="lab-after-note"></p></div>
@@ -725,6 +877,16 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
   <div><label class="slider-label" for="instant">观察时刻 <output id="instant-value" for="instant"></output></label><input type="range" id="instant" min="0" max="24" value="7" step="0.5"></div>
   <div class="fine"><strong id="lab-formula"></strong>　斜纹表示 NPU 两轮之间等待新批次。理想模型忽略回传与回收开销，首轮准备和末轮执行均计入总耗时。</div>
  </div>
+<div class="new-topic" id="overlap-demo">
+ <h3>为什么开了异步，耗时可能没怎么变？</h3>
+ <p class="fine">先选一种场景，再看上方时间线。前两种是可拖动的理想模型，后两种解释它没有计入的开销。</p>
+ <div class="new-tabs" role="group" aria-label="改变耗时条件">
+  <button data-lag="0">CPU 调度慢</button><button data-lag="1">NPU 计算长</button><button data-lag="2">必须先等结果</button><button data-lag="3">草稿常被拒</button>
+ </div>
+ <div class="rv-note" id="lag-result" aria-live="polite">调度能和计算重叠多少，取决于可提前的工作有多少，以及上一轮能留出多长的时间。</div>
+ <div class="dc-links"><button class="inline-hop" data-go="fourway">看普通解码与投机解码的四组实测 →</button></div>
+</div>
+
 </section>
 <section class="slide" id="engine" data-name="EngineCore 与批次队列" hidden aria-labelledby="engine-title">
  <div class="lesson-head"><div class="kicker">引擎主循环</div><h2 id="engine-title">提交可以提前，回收按批次顺序</h2><p class="lead">跟一遍 <code>step_with_batch_queue()</code>。下面取 PP=1、普通生成、无投机的两批请求，队列最多容纳两个在途批次。</p></div>
@@ -752,11 +914,24 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
  <div class="lesson-head"><div class="kicker">在途结果</div><h2 id="bounds-title">哪些地方仍然必须等？</h2><p class="lead">在途批次让“已经提交”和“请求状态已经更新”发生在不同时间。选择场景，查看引擎怎样处理这段时间差。</p></div>
  <div class="choices" id="boundary-options" role="group" aria-label="选择正确性场景"></div>
  <div class="grid-even boundary"><div class="panel"><div class="eyebrow">事件顺序</div><h3 id="case-title"></h3><ol id="case-events" class="facts"></ol></div><div class="panel"><div class="eyebrow">引擎处理</div><h3 id="case-handler"></h3><p id="case-text" class="explain"></p><p class="cite" id="case-ref"></p><button class="btn" id="case-spec-link" data-go="speculative-decoding" hidden>查看投机解码双时间线</button></div></div>
+<div id="stop-demo" class="new-topic">
+ <h3>同一批里，A 提前结束，B 还要继续</h3>
+ <p class="fine">假设 A、B 都是普通生成请求。CPU 已经把两条请求交给下一批。切换 A 的结果，观察哪些词会交付。</p>
+ <div class="new-tabs" role="group" aria-label="选择请求 A 的结束方式"><button data-stop="normal">A 继续生成</button><button data-stop="eos">A 返回结束符</button><button data-stop="abort">用户取消 A</button></div>
+ <div class="new-duo" aria-live="polite"><article><b id="stop-a"></b><p id="stop-anote"></p></article><article><b>B 继续生成</b><p>B 有自己的状态槽。正常回收 B 的输出，下一批仍然按 B 的请求标识取值。即使 B 换了行，也不会拿 A 的结果。</p></article></div>
+ <p class="rv-note" id="stop-out"></p>
+ <details class="dc-more rv-proof"><summary>KV 缓存什么时候能交给别的请求？</summary>
+ <p>KV 缓存存放模型已经算过的上下文。普通请求结束后，调度器调用 <code>_free_request</code>，释放请求对缓存块的引用。若连接器要求暂留这些块，就延后处理。在需要延迟回收的配置下，若在途任务仍有写入风险，先把块放进待释放队列，等相关步骤完成再归还。</p>
+ <p>两处检查各有作用。调度器按请求状态过滤迟到结果。缓存管理器根据是否能安全复用来处理内存。取消请求不会让已提交的设备任务立刻停下。</p>
+ <p class="cite"><a data-ref="late">跳过已结束请求</a> · <a data-ref="settle">遇到停止条件截断</a> · <a data-ref="freeReq">结束请求</a> · <a data-ref="freeKV">延迟归还缓存块</a></p>
+ </details>
+</div>
+
 </section>
 <section class="slide" id="speculative-decoding" data-name="投机解码：草稿、验证与重排" hidden aria-labelledby="spec-title">
- <div class="lesson-head"><div class="kicker">投机解码 / SPECULATIVE DECODING</div><h2 id="spec-title">接受几个草稿，会怎样改变下一轮？</h2><p class="lead">两边都启用投机解码。想先看普通解码如何生成同一段内容，可以<button class="inline-hop" data-go="decode">对照这两种解码方式</button>。本轮记作 R0，下一轮记作 R1。关闭异步调度时，CPU 收到 R0 的结果和新草稿后再排 R1；开启后，CPU 可在 NPU 验证 R0 时先给 R1 排位置。</p></div>
+ <div class="lesson-head"><div class="kicker">投机解码 / SPECULATIVE DECODING</div><h2 id="spec-title">接受几个草稿，会怎样改变下一轮？</h2><p class="lead">这里两边都启用投机解码，只改变调度方式。也可以先<button class="inline-hop" data-go="decode">对照这两种解码方式</button>。第 10 节截取的第 1、2 轮在这里记作 R0、R1。时间轴还画了 R0 的草稿从哪里来。关闭异步调度时，CPU 收到 R0 的结果和新草稿后再排 R1；开启后，CPU 可在 NPU 验证 R0 时先给 R1 排位置。</p></div>
  <figure class="panel dark spec-chart" aria-labelledby="spec-trace-title">
-  <figcaption><strong id="spec-trace-title">同一请求的两轮验证</strong><span>单 NPU · 机制示意，本次实测未启用投机解码</span></figcaption>
+  <figcaption><strong id="spec-trace-title">同一请求的两轮验证 · 理想时序</strong><span>单 NPU · 机制示意，有无重叠要看实际轨迹</span></figcaption>
   <div class="spec-trace-group"><h3>关闭异步调度</h3><div id="spec-sync"></div></div>
   <div class="spec-trace-group"><h3>开启异步调度</h3><div id="spec-async"></div></div>
   <div class="spec-axis" aria-hidden="true"><span>刻度</span><div class="spec-ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span></div></div>
@@ -773,14 +948,20 @@ body{--forest:#075343;--ocean:#102f37;--ice:#f5f8f7;--violet:#c6c1ff;--aqua:#8ae
   </div>
   <p class="spec-account" id="spec-ledger" aria-live="polite"></p>
  </div>
- <p class="fine">独立例子中把 42 放在位置 100，从 0 开始编号。采用贪心采样，每轮固定 3 个草稿，无 EOS 且预算充足。时间线从上一轮末尾生成 R0 草稿开始；切换接受数可查看不同验证结果，两条路径共用同一结果。</p>
+ <p class="fine">沿用第 10 节的例子。42 在位置 100，位置从 0 开始编号。采用贪心采样，每轮固定 3 个草稿，无 EOS 且预算充足。时间线从上一轮末尾生成 R0 草稿开始；切换接受数可查看不同验证结果，两条路径共用同一结果。</p>
  <p class="cite">v0.34.0 源码 · <a data-ref="specPropose">生成下一组草稿</a> · <a data-ref="specGreedy">贪心接受条件</a> · <a data-ref="specHost">同步获取草稿</a> · <a data-ref="placeholder">异步预留位置</a> · <a data-ref="specOffset">NPU 更新位置</a> · <a data-ref="specFill">NPU 填入真实 ID</a> · <a data-ref="reject">回退未接受数</a> · <a data-ref="settle">结清返回量</a></p>
+<button class="inline-hop" data-go="fourway">四种组合的真机实测 →</button>
 </section>
 <section class="slide" id="measure" data-name="启用与性能观测" hidden aria-labelledby="measure-title">
  <div class="lesson-head"><div class="kicker">配置与验证</div><h2 id="measure-title">怎样确认异步调度真的有收益？</h2><p class="lead">先确认当前配置实际启用了异步调度，再对同一批请求做同步与异步对照。低延迟 decode 更容易在时间线上看见主机调度造成的间隙。</p></div>
  <div class="grid-even"><div class="panel"><h3>固定版本与启动条件</h3><pre class="codebox">vllm serve MODEL --no-async-scheduling
 vllm serve MODEL --async-scheduling</pre><p class="explain">将 <code>MODEL</code> 替换为同一模型路径，分两次运行。v0.34.0 未传开关时按配置自动选择。Pooling 默认关闭；执行器不支持或 ROCm 同时使用 DBO 与 DeepEP 高吞吐后端时，显式开启会报错。平台还可调整最终值，例如 CPU 平台会关闭该特性。</p><p class="cite"><a data-ref="config">配置分支</a> · <a data-ref="platform">CPU 平台处理</a></p></div>
  <div class="panel"><h3>让指标和时间线互相印证</h3><ol class="facts"><li><b>固定负载。</b>保持模型、设备、并发、输入输出长度分布和采样参数相同，使用相同预热流程。</li><li><b>看 decode。</b>比较输出吞吐（token/s）、TPOT 或逐 token 间隔的 P50/P95；单列 TTFT，观察首 token 延迟的变化。</li><li><b>对齐 trace。</b>在同一时间轴标记 CPU 的 schedule 和 NPU 的 forward / sample。查下一轮准备是否与上一轮设备执行重叠，再检查设备空隙是否缩短。</li></ol><p class="fine">若 NPU 始终繁忙，或 grammar 等依赖阻止提前采样，端到端收益可能很小。<button class="inline-hop" data-go="measured">查看本次 Ascend 单卡对照与原始时刻 →</button></p></div></div>
+<details class="dc-more rv-proof"><summary>要分清异步调度和投机解码各自的收益，该怎么比？</summary>
+    <p>在同一个支持四种配置的环境中，固定目标模型、请求和负载。先在普通解码下对比同步和异步，再开投机解码，保持同一套草稿配置，重复这组对照。先核对实际生效的开关、生成结果和结束原因，再比较延迟与吞吐。</p>
+    <p>想看投机解码自身的作用，就保持调度方式不变，只开关投机解码。从两个开关全关直接跳到全开，只能看到两项合起来的效果。</p>
+    <p>第 9 节只有普通解码的同步与异步实测。第 12 节在 Qwen3-4B 上测了全部四种组合。</p></details>
+    <button class="inline-hop" data-go="fourway">四种组合的真机实测 →</button>
 </section>
 <section class="slide" id="sources" data-name="源码阅读索引" hidden aria-labelledby="sources-title">
  <div class="lesson-head"><div class="kicker">SOURCE INDEX</div><h2 id="sources-title">沿一次 decode 读源码</h2><p class="lead">下面的入口全部固定到上游 vLLM v0.34.0（<code>62d4bc3</code>）。先从引擎主循环跟到请求账本，再从设备状态槽读回下一批的输入。</p></div>
@@ -794,7 +975,7 @@ vllm serve MODEL --async-scheduling</pre><p class="explain">将 <code>MODEL</cod
 </div></div>
 <footer><div class="wrap foot"><div class="progress-info"><div class="number"><b id="page-num">01</b> <span>/ <span id="page-total"></span></span></div><div class="progress-track" id="progress" aria-hidden="true"></div><span class="foot-name" id="foot-name">机制概览</span></div><div class="nav-controls"><button class="btn" id="prev" aria-label="上一页">上一页</button><button class="btn primary" id="next" aria-label="下一页">下一页</button></div></div></footer>
 <dialog id="diagram-view" aria-labelledby="diagram-caption"><div class="dialog-head"><b id="diagram-caption"></b><a id="download-chart">保存 SVG 矢量图 ↓</a><button class="btn" id="close-chart">关闭</button></div><img alt="" id="chart-image"></dialog>
-<dialog id="menu" aria-labelledby="menu-title"><div class="dialog-head"><h2 id="menu-title">讲解目录</h2><button class="btn" id="close-menu">关闭</button></div><nav class="menu-list" id="chapters" aria-label="讲解章节"></nav><div class="offline-link" hidden><a href="./index.html" download="vLLM-CPU-NPU.html">下载单文件离线版 ↓</a></div><div class="fine">前九节从普通解码讲起，第 10 节对比投机解码，第 11 节对照真机读写顺序。示意图用 CPU 与 NPU，上游 GPU 的源码和历史改动保留原名。</div></dialog>
+<dialog id="menu" aria-labelledby="menu-title"><div class="dialog-head"><h2 id="menu-title">讲解目录</h2><button class="btn" id="close-menu">关闭</button></div><nav class="menu-list" id="chapters" aria-label="讲解章节"></nav><div class="offline-link" hidden><a href="./index.html" download="vLLM-CPU-NPU.html">下载单文件离线版 ↓</a></div><div class="fine">前九节从普通解码讲起，第 10 节对比投机解码，第 11 节对照真机读写顺序，第 12 节比较四种配置。示意图用 CPU 与 NPU，上游 GPU 的源码和历史改动保留原名。</div></dialog>
 <noscript><p>请启用 JavaScript 以使用翻页、时间线和请求账本。</p></noscript>
 <script>
 'use strict';
@@ -805,6 +986,8 @@ const core = 'vllm/v1/engine/core.py';
 const inputBatch = 'vllm/v1/worker/gpu/input_batch.py';
 const config = 'vllm/config/vllm.py';
 const refs = {
+ freeReq:[sched,3170,3208,'完成请求和释放引用'],
+ freeKV:[sched,3217,3259,'延迟归还缓存块'],
  unit:['tests/v1/core/test_async_scheduler.py',34,65,'测试 · 连续调度与输出上限'],
  limit:[sched,816,830,'调度前检查长度上限'],
  advance:[sched,1899,1919,'基类 · 推进已安排的输入数'],
@@ -1163,6 +1346,7 @@ const boundaries=[
 refs.queue_init=[core,218,255,'队列创建与执行入口'];
 choices('boundary-options',boundaries.map(s=>s.label),i=>{
  const s=boundaries[i];
+ byId('stop-demo').hidden=i!==0;
  byId('case-spec-link').hidden=!s.refs.includes('reject');
  byId('case-title').textContent=s.title;
  byId('case-events').innerHTML=s.events.map(t=>'<li>'+t+'</li>').join('');
@@ -1489,7 +1673,7 @@ const prStory=[
  '投机解码先提出几个候选，再让模型验证。假设猜了 3 个，最终只接受了 1 个。原来 CPU 要等接受数才能继续准备。',
  '只要第 2 个草稿被拒绝，后面的位置就得调整。提前多算的 2 个位置不能直接拿来做前向。',
  'CPU 暂按 3 个准备，设备用准确的长度和位置执行。提交前向后，CPU 再把多记的 2 个扣掉。',
- '需要设备上的准确状态和后续校正。这条历史优化针对投机解码，本课的真机对照没有开启它。','correction = optimistic_num_accepted - num_accepted','vllm/v1/worker/gpu_model_runner.py#L1372-L1402',
+ '需要设备上的准确状态和后续校正。这条历史优化针对投机解码，第 9 节测普通解码，第 12 节另测 EAGLE3。','correction = optimistic_num_accepted - num_accepted','vllm/v1/worker/gpu_model_runner.py#L1372-L1402',
  [['等接受数','准备输入','校验草稿','等准备'],['按上限先准备','校正','校验草稿','按准确值算']]]
 ];
 function drawRevision(i){
@@ -1605,7 +1789,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
   put('dc-right',reason);
   put('dc-prefix',out.map((t,i)=>'看到“我'+specDraft.slice(0,i).map(v=>words[v]).join('')+'”，预测“'+words[t]+'”').join('。')+'。'+(r?'一旦有分歧，后面的预测是基于错误前文算的，不能继续用。':'前三个预测都与草稿相同，第四个预测也可以用。'));
   el('dc-same').innerHTML=`<strong>都写到“${line}”</strong><span>本段新增 ${vec(out)}　·　投机这轮接受 ${a} 个草稿，${r?'纠正 1 个':'额外生成 1 个'}，共 ${n} 个。</span>`;
-  const cpuPlan=asyncMode?['先排 1 个输入位置。此时只知道还要算一步。','先排 4 个输入位置，给上轮的最后一个有效词和 3 个新草稿使用。还不知道从哪里开始。']:['等第 1 轮返回，检查是否继续，再排 1 个位置。','等验证结果和下一组草稿返回，才能确定起点、安排输入。'];
+  const cpuPlan=asyncMode?['可以先为第 2 轮排 1 个位置。如果第 1 轮就结束，迟到的结果会跳过。','给第 2 轮先排 4 个输入位置。等第 1 轮验证完，才能填入最后一个有效词和 3 个新草稿。']:['等第 1 轮返回，检查是否继续，再排 1 个位置。','等验证结果和下一组草稿返回，才能确定起点、安排输入。'];
   const steps=[
    ['给这条请求安排 1 个输入位置。','读“我” 42，预测下一个词。','本轮给 42 和已有的 3 个草稿安排 4 个输入位置。','读 [42, 12, 34, 56]，一次前向为各位置计算后继词。','草稿让目标模型提前看见一种可能的后文。它能并行检查这条候选序列。'],
    [cpuPlan[0],'仍在算第 1 轮，下一个词尚未确定。',cpuPlan[1],'仍在验证。可能留下 0～3 个草稿，再由目标模型给出 1 个词。',asyncMode?'CPU 能先排输入的个数。投机时，最后一个有效词的编号和位置都要等验证。':'两边都先等 CPU 处理结果。即使目标模型每次能确认多个词，调度仍然可以是同步的。'],
@@ -1619,6 +1803,9 @@ if(location.protocol==='https:'||location.protocol==='http:'){
   put('dc-count-note',asyncMode?'4 是本轮可能返回的输出上限。另有 3 个草稿占位 spec_token_ids = [-1, -1, -1]，代表下一组待填编号。模型用的是设备填入的真实编号。':'第 1 轮回收后，最后一个新词尚未作为输入计算。普通路径只需算它，投机路径还要验证新一组 3 个草稿。');
   put('dc-fix',`设备用实际输入数减去未接受数推进已计算长度。读出最后一个有效编号 ${last}，下一轮将它与新草稿拼起来。`);
   put('dc-ledger',`num_rejected = 3 − ${a} = ${r}\n下一轮起点 = 100 + 4 − ${r} = ${pos}\nlast_sampled_tokens[slot] = ${last}\n${asyncMode?'本轮占位 = 4 − '+r+' − '+n+' = 0':'本轮新增 = '+a+' + 1 = '+n}`);
+  el('rv-ledger').innerHTML=asyncMode?
+       `<b>为什么下一轮从 ${pos} 开始，CPU 却记着 ${pos+4}？</b><p>假设第 2 轮已排，第 1 轮刚收回。CPU 把两轮各 4 个输入都算进计划，校正后为 100 + 4 + 4 − ${r} = ${pos+4}。其中包括第 2 轮已经排好的 4 个位置。</p><p>第 2 轮实际开始前，设备只算完第 1 轮，下一轮从 100 + 4 − ${r} = ${pos} 开始。它在位置 ${pos} 读编号 ${last}，后面再接 3 个新草稿。</p>`:
+       `<b>同步时先收回第 1 轮，再排第 2 轮。</b><p>回收后、下一轮还没排时，CPU 的计数是 100 + 4 − ${r} = ${pos}。第 2 轮从位置 ${pos} 读编号 ${last}。调度方式改变排任务的时间，验证结果不变。</p>`;
   put('dc-claim',asyncMode?`假如第 2 轮也已排好，两轮共有 8 个输出占位。回收第 1 轮后还剩 8 − ${r} − ${n} = 4 个，属于第 2 轮。`:`调度器回退 ${r} 个未接受位置，保留 ${n} 个真实输出，再排下一轮。`);
  }
  bind('dc-count','a',v=>{el('spec-accepted').value=v;el('spec-accepted').dispatchEvent(new Event('change'));});
@@ -1637,13 +1824,13 @@ if(location.protocol==='https:'||location.protocol==='http:'){
  const endCopy=r.copies[r.copies.length-1][1];
  const events=[
   ['host',0,r.schedule[0],'排第 11 轮'],
-  ['host',1,extra.submit[1],'提交返回'],
+  ['host',1,extra.submit[1],'图调用返回'],
   ['npu',2,r.sample[1],'选出编号'],
   ['npu',2,r.post[1],'写完编号'],
   ['copy',4,endCopy,'回传完成'],
   ['npu',3,r.read[0],'读取编号'],
   ['npu',3,r.next,'第 11 轮前向'],
-  ['host',4,extra.wait[1],'等待返回'],
+  ['host',4,extra.wait[1],'等到输出'],
   ['host',4,r.update[0],'更新请求']
  ];
  events.forEach(([row,i,us,label],j)=>{
@@ -1656,10 +1843,10 @@ if(location.protocol==='https:'||location.protocol==='http:'){
  const route=(name)=>{const [file,a,b]=refs[name];return tagRoot+file+'#L'+a+'-L'+b};
  const steps=[
   ['CPU 为什么可以先排第 11 轮？','第 10 轮的结果还在计算。引擎用 future 代表尚未拿到的输出，把它和任务单一起放进队列。这里队列能放两批，有余量就继续调度。普通解码先记 1 个待回收的输出。','batch_queue.appendleft((future, scheduler_output, exec_future))\nif len(batch_queue) < self.batch_queue_size and …:\n    return None, model_executed',[[route('queue'),'批次队列'],[route('placeholder'),'输出占位'],[route('depth'),'队列容量']],`第 11 轮调度用时区间为 ${before(...r.schedule)}，此时第 10 轮前向还在运行。`],
-  ['CPU 提交时，编号还没算出来怎么办？','Worker 先找出请求对应的状态槽，把存放编号的设备缓冲区和索引交给取值操作。CPU 调用函数就可以安排操作。读取具体的数值，要等 NPU 执行到那一步。','combine_sampled_and_draft_tokens(\n    input_ids, idx_mapping,\n    req_states.last_sampled_tokens, …\n)',[[ascendRoot+'#L1172-L1185','Ascend 组装输入'],[route('map'),'按请求找位置']],`CPU 准备输入在 ${before(...r.prepare)}，图提交调用在 ${before(...extra.submit)}。第 10 轮直到 ${ms(r.sample[1])} 毫秒才选出编号。`],
+  ['CPU 提交时，编号还没算出来怎么办？','Worker 先找出请求对应的状态槽，把存放编号的设备缓冲区和索引交给取值操作。CPU 调用函数就可以安排操作。读取具体的数值，要等 NPU 执行到那一步。','combine_sampled_and_draft_tokens(\n    input_ids, idx_mapping,\n    req_states.last_sampled_tokens, …\n)',[[ascendRoot+'#L1172-L1185','Ascend 组装输入'],[route('map'),'按请求找位置']],`这一对样本中，CPU 准备输入在 ${before(...r.prepare)}，图提交调用在 ${before(...extra.submit)}。第 10 轮到 ${ms(r.sample[1])} 毫秒才选出编号。图调用返回只说明主机函数返回。36 对中有 4 对是在下一轮前向开始后才返回。`],
   ['编号写在哪里？','采样完成后，设备按请求找到状态槽，把最后一个有效编号写进去。普通解码只有一个输出。投机解码可能有多个，取下标 num_sampled − 1，跳过尾部无效位置。','slot = idx_mapping[row]\nlast_sampled_tokens[slot] = sampled_tokens[row, num_sampled - 1]\nnum_computed_tokens[slot] += query_len - num_rejected',[[ascendRoot+'#L1544-L1572','Ascend 调用上游更新'],[route('save'),'写入最后的编号'],[route('specOffset'),'推进长度']],`流 47 上的 _post_update_kernel 在 ${before(...r.post)} 执行。流 45 同时可以回传采样输出。`],
   ['提前提交的读操作会不会读到旧值？','这次写和读在同一条设备执行流上，按顺序执行。先写本请求的槽，再从对应的槽取出编号，填进下一轮输入。即使批次里请求换行，也会用索引找到它。','slot = idx_mapping[row]\ninput_ids[start] = last_sampled_tokens[slot]\n# 有投机解码时还会填入新的草稿\ninput_ids[start + 1 : end] = draft_tokens[slot, :k]',[[route('specFill'),'读取与填入'],[ascendRoot+'#L1172-L1185','Ascend 调用位置']],`流 47 在 ${ms(r.post[1])} 毫秒写完，${ms(r.read[0])} 毫秒开始执行 _combine_sampled_and_draft_tokens_kernel，${ms(r.next)} 毫秒开始下一轮前向。`],
-  ['数据到了主机，为什么还要等 CPU？','复制完成、CPU 的等待函数返回、调度器处理结果是三个时刻。引擎取出最早那一批，拿到输出再检查停止条件。下一轮的设备计算已经有了自己的输入。','future, scheduler_output, _ = batch_queue.pop()\nmodel_output = self._wait_for_output(future)\nself.scheduler.update_from_output(scheduler_output, model_output)',[[route('waitCopy'),'等待拷贝'],[coreFile+'#L827-L847','回收最早的一批'],[route('settle'),'更新请求']],`回传结束 ${ms(endCopy)} 毫秒，CPU 等待函数返回 ${ms(extra.wait[1])} 毫秒，更新请求在 ${before(...r.update)}。同步和异步两组都能从设备读取编号。`]
+  ['数据到了主机，CPU 还要做什么？','复制完成、CPU 的等待函数返回、调度器处理结果是三个时刻。引擎取出最早那一批，拿到输出再检查停止条件。下一轮的设备计算已经有了自己的输入。','future, scheduler_output, _ = batch_queue.pop()\nmodel_output = self._wait_for_output(future)\nself.scheduler.update_from_output(scheduler_output, model_output)',[[route('waitCopy'),'等待拷贝'],[coreFile+'#L827-L847','回收最早的一批'],[route('settle'),'更新请求']],`回传结束 ${ms(endCopy)} 毫秒，CPU 等待函数返回 ${ms(extra.wait[1])} 毫秒，更新请求在 ${before(...r.update)}。同步和异步两组都能从设备读取编号。`]
  ];
  function paintDevice(){
   const [title,text,code,links,proof]=steps[step];
@@ -1678,6 +1865,121 @@ if(location.protocol==='https:'||location.protocol==='http:'){
  paintDevice();
 })();
 
+(()=>{
+ const b=byId, slot=[3,7,1], accept=[3,1,0];
+ const src=b('rv-pos');src.href=tagRoot+inputBatch+'#L376-L390';src.target='_blank';src.rel='noopener';
+ function showOrder(rotated){
+  const order=rotated?[2,0,1]:[0,1,2];
+  b('rv-abc').setAttribute('aria-pressed',String(!rotated));b('rv-cab').setAttribute('aria-pressed',String(rotated));
+  b('rv-map').innerHTML=order.map((i,row)=>{
+   const a=accept[i], first=100+1+a, out=specOutcomes[a];
+   return `<article data-req="${'ABC'[i]}">
+     <header><b>请求 ${'ABC'[i]} · 槽 ${slot[i]}</b><span>批内下标 ${row*4}～${row*4+3}</span></header>
+     <p>接受 ${a} 个草稿，新增 ${a+1} 个词</p>
+     <strong>请求内起点　${first}</strong>
+     <div class="rv-cells">${[out.last,...out.drafts].map((id,k)=>`<span><small>位置 ${first+k}</small><b>${id}</b></span>`).join('')}</div>
+     <small>第一格是上轮最后一个有效编号，其余为新草稿。</small>
+    </article>`;
+  }).join('');
+  b('rv-explain').textContent=rotated?'B 从第二行移到第三行，批内下标从 4 改为 8。它仍然去槽 7 取编号 90，位置仍然从 102 开始。':'看请求 B。批内下标 4 表示数据放在这个批次的哪里。位置 102 表示它读到了自己那句话的哪里。点上方的 C → A → B 试试。';
+ }
+ b('rv-abc').onclick=()=>showOrder(false);b('rv-cab').onclick=()=>showOrder(true);
+ b('restart-class').addEventListener('click',()=>showOrder(false));
+ showOrder(false);
+})();
+
+(()=>{
+ const get=byId, put=(n,t)=>get(n).textContent=t;
+ function picker(attr,onChange,initial){
+  const buttons=Array.from(document.querySelectorAll('[data-'+attr+']'));
+  const choose=x=>{buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(x))));onChange(String(x))};
+  buttons.forEach(b=>b.onclick=()=>choose(b.dataset[attr]));
+  if(initial!==null)choose(initial);
+  return choose;
+ }
+ const phase=[
+  ['本轮输入　中国的','预填充前半段。NPU 只处理提示词，保存已经计算的上下文。','下一轮输入　首都是','后半段的编号从请求进来时就已知，CPU 可以按预算继续排。','这 3 个字是已知输入。中间块没有产生新词，不增加输出占位。NPU 接着算时仍要用前半段算出的上下文。'],
+  ['本轮输入　首都是','预填充最后一段。读完整句后，模型给出第一个新词“北”。','下一轮输入　北','CPU 可以先排 1 个位置，NPU 等“北”的真实编号写好，再用它生成“京”。','第一个输出来自预填充的最后一段。只有这一段结束时才为首个待回收输出登记占位。能不能把调度完全藏进预填充，要看实际时序。'],
+  ['本轮输入　北','解码模型使用“北”和先前存下的上下文，预测“京”。','下一轮输入　京','CPU 可以提前安排下一个位置。设备读到“京”后，继续预测句号。','如果仍用入门例子的上限 2，“京”就是最后一个输出，调度器不会再为第 3 个词排任务。']
+ ];
+ const bridge=picker('bridge',i=>['br-now','br-input','br-then','br-result','br-note'].forEach((id,j)=>put(id,phase[i][j])),0);
+ const exits={
+ normal:['A 继续生成','A 本轮得到正常词，且没有达到输出上限。CPU 更新请求，已排好的下一批可以继续。','A、B 都保留。每条请求根据自己的结果判断是否结束。'],
+ eos:['A 在本轮结束','本轮选出了结束符 EOS，且请求没有忽略它。CPU 收回这轮结果时标记 A 完成。下一批可能已经为 A 做了多余的计算。','交付截至停止条件的有效内容。即使下一批带回 A 的新词，已结束或已移除的 A 也会被跳过。B 的结果照常处理。'],
+ abort:['用户取消 A','假设引擎在更新本批前已经收到取消请求，先处理取消。即使 A 此刻还有任务执行，也不会把后续输出交给用户。','区别在于何时知道要停。取消来自用户，EOS 来自模型。两种情况下都要处理已经提交的批次。']
+ };
+ const finish=picker('stop',m=>['stop-a','stop-anote','stop-out'].forEach((id,i)=>put(id,exits[m][i])),'eos');
+ const clear=()=>{document.querySelectorAll('[data-lag]').forEach(b=>b.setAttribute('aria-pressed','false'));
+ put('lag-result','理想情况下，每轮最多能重叠调度与计算中较短的那一段。拖动滑块观察两者变化。')};
+ ['cpu','gpu'].forEach(id=>get(id).addEventListener('input',clear));
+ const lag=picker('lag',i=>{
+  if(i<2){
+   const times=i==='0'?[6,2]:[1,8];
+   ['cpu','gpu'].forEach((id,j)=>{get(id).value=times[j];get(id).dispatchEvent(new Event('input'))});
+   document.querySelector('[data-lag="'+i+'"]').setAttribute('aria-pressed','true');
+   get('instant').value=i==='0'?9:9.5;
+   get('instant').dispatchEvent(new Event('input'));
+  }
+  put('lag-result',[
+    '每轮排任务要 6 毫秒，NPU 只算 2 毫秒。提前排也只能盖住其中 2 毫秒，每次交接仍有 4 毫秒等待。四轮总耗时从 32 降到 26 毫秒。',
+    '每轮调度只占 1 毫秒，NPU 要算 8 毫秒。即使中间三段调度全部重叠，四轮也只从 36 降到 33 毫秒。模型本身的计算时间没有缩短。',
+    '上图保留理想时间。若采样必须等上一轮的语法状态，或后端要先把精确长度同步到主机，部分步骤会被推迟。能提前排批，仍可能在采样或准备输入时等待。',
+    '上图只画调度和模型计算。假设草稿连续猜错第一个词，每次验证只前进 1 步，还多花了起草和验证的时间。调度省下的时间可能不够抵消这些开销。'
+   ][i]);
+ },null);
+ get('restart-class').addEventListener('click',()=>{finish('eos');bridge(0);get('phase-demo').open=false;clear()});
+})();
+
+(()=>{
+ const get=byId, info={"rows":[{"case":"plain-sync","steps":30,"med":733.8616,"rate":87.20990442884599,"orders":[738.69273,722.48523],"lo":716.500756,"hi":743.023275,"first":35.8893,"tpot":11.20192,"ratio":null,"counts":[0,0,0,0],"example":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"early":0,"plan":76.17,"post_to_target":2432.169,"quiet":733.0245,"target_to_target":12661.793},{"case":"plain-async","steps":30,"med":608.81967,"rate":105.12143932537528,"orders":[608.33828,689.11408],"lo":602.442335,"hi":723.420719,"first":42.75305,"tpot":8.92667,"ratio":null,"counts":[0,0,0,0],"example":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"early":0,"plan":81.63,"post_to_target":2288.34575,"quiet":700.594,"target_to_target":12050.781},{"case":"eagle3-sync","steps":14,"med":361.84195,"rate":176.87280316723917,"orders":[418.79531,358.38964],"lo":356.328981,"hi":425.642376,"first":40.15405,"tpot":5.10483,"ratio":0.4567901234567901,"counts":[40,160,0,70],"example":[1,1,1,1,1,2,2,4,2,2,4,2,2,4,2,2,4,2,2,4,2,2,4,2,2,4,2,2],"early":0,"plan":91.16,"post_to_target":5793.75575,"quiet":658.3635,"target_to_target":15772.185},{"case":"eagle3-async","steps":14,"med":362.24269,"rate":176.67713322248133,"orders":[361.82124,373.97807],"lo":356.010048,"hi":379.601202,"first":51.2184,"tpot":4.97295,"ratio":0.4567901234567901,"counts":[40,160,0,70],"example":[1,1,1,1,1,2,2,4,2,2,4,2,2,4,2,2,4,2,2,4,2,2,4,2,2,4,2,2],"early":0,"plan":97.49,"post_to_target":5524.5005,"quiet":659.993,"target_to_target":15666.613}],"h64":1,"h32":1}, rows=info.rows;
+ const labels=['普通 · 同步','普通 · 异步','投机 · 同步','投机 · 异步'];
+ const modes=['普通解码','普通解码','EAGLE3','EAGLE3'], peak=Math.max(...rows.map(r=>r.med));
+ const fmt=(x,d=1)=>x.toFixed(d), percent=x=>fmt(x*100)+'%';
+ const cell=(s,v)=>`<span class="fw-kpi"><small>${s}</small>${v}</span>`;
+ get('fw-bars').innerHTML=rows.map((r,i)=>`<article class="fw-item" data-async="${i%2===1}">
+  <div class="fw-label"><b>${modes[i]}</b><span>${i%2?'异步':'同步'}</span></div>
+  <div class="fw-bar"><i style="width:${100*r.med/peak}%"></i><b>${fmt(r.med)} ms</b></div>
+  ${cell('token/s',fmt(r.rate))}${cell('TPOT · ms',fmt(r.tpot,2))}${cell('草稿接受率',i>1?percent(r.ratio):'—')}
+ </article>`).join('');
+ const tableRow=td=>'<tr>'+td.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+ get('fw-timings').innerHTML=rows.map((r,i)=>tableRow([labels[i],r.early+' / '+r.steps,fmt(r.plan),fmt(r.post_to_target/1000,3),fmt(r.quiet)])).join('');
+ get('fw-runs').innerHTML=rows.map((r,i)=>tableRow([labels[i],...r.orders.map(x=>fmt(x)),fmt(r.first,2),i<2?'0':'3'])).join('');
+ const change=(a,b)=> (b<a?'降低 ':'增加 ')+percent(Math.abs(b-a)/a);
+ function compare(i){
+  const [s,t]=[[0,1],[2,3],[0,2],[1,3]][i], left=rows[s],right=rows[t];
+  document.querySelectorAll('[data-pair]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  get('fw-bars').querySelectorAll('article').forEach((b,j)=>b.classList.toggle('chosen',s===j||t===j));
+  const diff=left.orders.map((x,j)=>change(x,right.orders[j]));
+  const meaning=['两次都更快，降幅相差很大。','两遍结论相反，0.4 毫秒的差异小于两遍之间的波动。','保持同步调度不变，时间包括生成草稿和验证。','保持异步调度不变，时间包括生成草稿和验证。'][i];
+  get('fw-answer').innerHTML=`<b>${labels[s]} → ${labels[t]}　请求耗时${change(left.med,right.med)}</b><p>${fmt(left.med)} 毫秒 → ${fmt(right.med)} 毫秒。第一遍${diff[0]}，反序复测${diff[1]}。${meaning}</p>`;
+ }
+ document.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>compare(+b.dataset.pair));compare(0);
+ get('fw-hash').textContent='72 个正式计时请求和 40 个回收观测请求的输出 token 序列哈希一致。TPOT 和草稿接受率取自另行观测的请求。实际重复性见下方两遍数据。';
+ get('fw-meaning').textContent='四条 Qwen3-4B 采集轨迹里，下一次调度都在本轮设备写回之后开始。两种异步配置确实进入了 step_with_batch_queue，但这次没有观测到调度与本轮目标前向重叠。第 9 节的 Llama 8B 异步组则有 36 / 36 对提前调度。不同模型、图配置和采集开销都可能影响时序。';
+ const active=rows[3], history=active.example, slider=get('fw-step');
+ const tally=active.counts.reduce((x,y)=>x+y,0), accepts=active.counts.reduce((acc,c,i)=>acc+i*c,0);
+ get('fw-accept').textContent=`投机异步组 10 个观测请求共有 ${tally} 次验证，接受 0、1、2、3 个草稿的次数分别为 ${active.counts.join('、')}。总计接受 ${accepts} / ${tally*3} 个草稿。`;
+ slider.max=history.length;
+ function step(k){
+  slider.value=k;
+  const n=history[k-1],used=history.slice(0,k-1).reduce((x,y)=>x+y,0), published=Math.min(n,64-used);
+  get('fw-label').textContent='第 '+k+' / '+history.length+' 轮 · '+(k===1?'预填充':'验证草稿');
+  get('fw-round').innerHTML=[['已交付',used],['本轮接受草稿',k===1?'—':n-1],['模型返回',n],['本轮交付',published]].map(([what,num])=>`<div>${what}<b>${num}</b></div>`).join('');
+  get('fw-round-note').textContent=k===1?'本轮读入 6 个提示 token，给出第 1 个输出。下一轮才开始验证草稿。':
+     n>published?`前面已有 ${used} 个，只差 ${published} 个就达到上限。模型本轮返回 ${n} 个，调度器按上限保留 ${published} 个。总计返回 ${used+n} 个，最终交付 64 个。`:
+     `接受 ${n-1} 个草稿，目标模型再给 1 个，已交付总数变成 ${used} + ${n} = ${used+n}。${n===4?'本轮 3 个草稿全部命中，得到 1 个额外预测。':n===1?'第 1 个草稿就被拒绝，本轮仍有目标模型给出的 1 个词。':'在第一个不匹配的地方改用目标模型选出的词。'}`;
+ }
+ slider.oninput=()=>step(+slider.value);get('fw-last').onclick=()=>step(history.length);
+ get('fw-eos').addEventListener('click',()=>{get('boundary-options').querySelector('button').click();document.querySelector('[data-stop="eos"]').click()});
+ get('restart-class').addEventListener('click',()=>{compare(0);step(history.length)});
+ step(history.length);
+ get('fw-warning').textContent='各进程跳过了自动绑核。结束清理时记录 Invalid process group specified，结果在清理前已写入，进程退出码均为 0。单一提示词的结果无法代表其他负载，尤其是草稿接受率较低的任务。';
+})();
+
+byId('see-stop').addEventListener('click',()=>{
+ byId('boundary-options').querySelector('button').click();
+ document.querySelector('[data-stop="eos"]').click();
+});
 </script>
 <!-- vLLM source excerpts (v0.34.0), Copyright contributors to the vLLM project. Apache-2.0. https://github.com/vllm-project/vllm/blob/v0.34.0/LICENSE -->
 </body></html>
