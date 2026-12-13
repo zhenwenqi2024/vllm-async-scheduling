@@ -14,7 +14,7 @@
 
 - [拆开一次同步循环](https://zhenwenqi2024.github.io/vllm-async-scheduling/#flow)，从选择请求走到回传结果。
 - [看异步路径](https://zhenwenqi2024.github.io/vllm-async-scheduling/#reason)，理解批次队列、输出占位和设备端传递编号。
-- [按问题读三个 PR](https://zhenwenqi2024.github.io/vllm-async-scheduling/#revisions)，再查[完整合入记录](https://zhenwenqi2024.github.io/vllm-async-scheduling/#history)。上游 [#19970](https://github.com/vllm-project/vllm/pull/19970) 让调度器能先排位置，[#23569](https://github.com/vllm-project/vllm/pull/23569) 减少 Worker 对回传的等待，[#32951](https://github.com/vllm-project/vllm/pull/32951) 处理投机解码中的接受数量。
+- [按问题读三个 PR](https://zhenwenqi2024.github.io/vllm-async-scheduling/#revisions)，再查[完整合入记录](https://zhenwenqi2024.github.io/vllm-async-scheduling/#history)。上游 [#13064](https://github.com/vllm-project/vllm/pull/13064) 为流水线引入批次队列，[#19970](https://github.com/vllm-project/vllm/pull/19970) 让调度器能先排位置，[#23569](https://github.com/vllm-project/vllm/pull/23569) 减少 Worker 对回传的等待。选读的 [#32951](https://github.com/vllm-project/vllm/pull/32951) 处理投机解码中的接受数量。
 
 ## 真机上发生了什么
 
@@ -22,7 +22,9 @@ Ascend A3 单个逻辑设备，Llama 3.1 8B Instruct，vLLM v0.34.0，普通生�
 
 ![真机上第 10 轮到第 11 轮的 CPU 和 NPU 时序](Ascend-Trace.svg)
 
-另行采集的轨迹里，每种模式各有 36 对相邻解码。异步组的下一轮调度都在本轮前向期间完成。图中橙色为交接间隔，包括准备工作，不能等同于设备空闲时间。这个单请求结果不能直接推算到其他模型或并发负载。实验配置和采集限制见[真机实测](https://zhenwenqi2024.github.io/vllm-async-scheduling/#measured)下方的展开项。
+另行采集的轨迹里，每种模式各有 36 对相邻解码。异步组的下一轮调度都在本轮前向期间完成。两组都能从设备上取到上次的编号。看第 10 → 11 轮，同步组在 15.628 毫秒开始更新本轮结果，15.714 毫秒才开始调度。异步组在 0.144 毫秒开始调度，下轮前向在 15.301 毫秒启动，CPU 在 15.338 毫秒才开始更新本轮结果。两边各自从本轮前向开始计时。
+
+图中橙色为交接间隔，包括准备工作，不能等同于设备空闲时间。这个单请求结果不能直接推算到其他模型或并发负载。实验配置和采集限制见[真机实测](https://zhenwenqi2024.github.io/vllm-async-scheduling/#measured)下方的展开项。
 
 ## 本地打开
 
